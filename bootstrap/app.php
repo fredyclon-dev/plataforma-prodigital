@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureSalesAccess;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\ResolvePublicTenant;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -14,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->append(SecurityHeaders::class);
         $middleware->alias([
             'tenant.public' => ResolvePublicTenant::class,
             'sales.access' => EnsureSalesAccess::class,
