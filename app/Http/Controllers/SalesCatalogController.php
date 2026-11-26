@@ -80,7 +80,7 @@ class SalesCatalogController extends Controller
 
         return view('sales.catalog', [
             'spreads' => $spreads,
-            'tesoreriaPrice' => $tesoreriaModule ? (float) $tesoreriaModule->monthly_price : 29.00,
+            'tesoreriaPrice' => $tesoreriaModule ? (float) $tesoreriaModule->monthly_price : 20.00,
             'user' => auth()->user(),
         ]);
     }
@@ -110,7 +110,7 @@ class SalesCatalogController extends Controller
                 'short_label' => 'Barbería',
                 'fallback_title' => 'Módulo Barbería y Reservas',
                 'category_tag' => 'Agenda y Citas',
-                'fallback_price' => 49.00,
+                'fallback_price' => 20.00,
                 'has_calendar_ics' => true,
                 'customer_summary' => 'El cliente reserva corte o barba en menos de 4 toques desde el móvil, elige barbero y recibe código de confirmación con botón directo a Google Calendar.',
                 'customer_steps' => [
@@ -131,7 +131,7 @@ class SalesCatalogController extends Controller
                 'short_label' => 'Uñas y Estética',
                 'fallback_title' => 'Módulo Uñas y Estética',
                 'category_tag' => 'Agenda y Citas',
-                'fallback_price' => 49.00,
+                'fallback_price' => 20.00,
                 'has_calendar_ics' => true,
                 'customer_summary' => 'Carta de tratamientos filtrable por categoría (manicura, pedicura, acrílico, nail art), selección de especialista y reserva con notas del servicio.',
                 'customer_steps' => [
@@ -152,7 +152,7 @@ class SalesCatalogController extends Controller
                 'short_label' => 'Pistas Deportivas',
                 'fallback_title' => 'Módulo Pistas Deportivas',
                 'category_tag' => 'Instalaciones',
-                'fallback_price' => 69.00,
+                'fallback_price' => 20.00,
                 'has_calendar_ics' => true,
                 'customer_summary' => 'Parrilla horaria en vivo para complejos de pádel, fútbol 7 y fútbol 5, indicando pista cubierta/exterior, superficie y tarifa por hora.',
                 'customer_steps' => [
@@ -173,7 +173,7 @@ class SalesCatalogController extends Controller
                 'short_label' => 'Restaurante',
                 'fallback_title' => 'Módulo Restaurante y Carta QR',
                 'category_tag' => 'Hostelería',
-                'fallback_price' => 59.00,
+                'fallback_price' => 20.00,
                 'has_calendar_ics' => true,
                 'customer_summary' => 'Carta digital ultrarrápida con filtro de alérgenos y dieta (vegetariano, sin gluten) integrada con reserva de mesa por zona y turno.',
                 'customer_steps' => [
@@ -194,7 +194,7 @@ class SalesCatalogController extends Controller
                 'short_label' => 'Productos Latinos',
                 'fallback_title' => 'Módulo Tienda Productos Latinos',
                 'category_tag' => 'Catálogo y Pedidos',
-                'fallback_price' => 59.00,
+                'fallback_price' => 20.00,
                 'has_calendar_ics' => false,
                 'customer_summary' => 'Catálogo ágil por categorías con sección de ofertas destacadas, carrito sin registro obligatorio y envío directo del pedido por WhatsApp.',
                 'customer_steps' => [
@@ -215,7 +215,7 @@ class SalesCatalogController extends Controller
                 'short_label' => 'Distribuidora 24h',
                 'fallback_title' => 'Módulo Distribuidora 24h B2B',
                 'category_tag' => 'Catálogo B2B',
-                'fallback_price' => 79.00,
+                'fallback_price' => 20.00,
                 'has_calendar_ics' => false,
                 'customer_summary' => 'Portal de pedidos para profesionales y minoristas con "Ofertas de la semana", formato por cajas, stock disponible en tiempo real y franjas de reparto 24h en Mallorca.',
                 'customer_steps' => [
@@ -236,7 +236,7 @@ class SalesCatalogController extends Controller
                 'short_label' => 'Reformas',
                 'fallback_title' => 'Módulo Reformas y Presupuestos',
                 'category_tag' => 'Captación de Leads',
-                'fallback_price' => 59.00,
+                'fallback_price' => 20.00,
                 'has_calendar_ics' => false,
                 'customer_summary' => 'Escaparate sobrio de obras ejecutadas en Mallorca junto a un estimador orientativo por m² o proyecto que cualifica al cliente antes de la visita técnica.',
                 'customer_steps' => [
@@ -257,7 +257,7 @@ class SalesCatalogController extends Controller
                 'short_label' => 'Limpieza',
                 'fallback_title' => 'Módulo Servicios de Limpieza',
                 'category_tag' => 'Servicios Locales',
-                'fallback_price' => 49.00,
+                'fallback_price' => 20.00,
                 'has_calendar_ics' => false,
                 'customer_summary' => 'Calculadora rápida para limpieza de hogar por horas, fin de obra y check-out de alquiler turístico en Mallorca con fecha preferida y WhatsApp.',
                 'customer_steps' => [

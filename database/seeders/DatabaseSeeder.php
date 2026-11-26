@@ -61,39 +61,39 @@ class DatabaseSeeder extends Seeder
         // 2. Catálogo completo de módulos (Fase 1 + Oleada 1 + Oleada 2)
         $barberiaModule = Module::updateOrCreate(
             ['key' => Module::KEY_BARBERIA],
-            ['name' => 'Módulo Barbería y Reservas', 'monthly_price' => 49.00, 'is_active' => true]
+            ['name' => 'Módulo Barbería y Reservas', 'monthly_price' => 20.00, 'is_active' => true]
         );
         $nailsModule = Module::updateOrCreate(
             ['key' => Module::KEY_NAILS],
-            ['name' => 'Módulo Uñas y Estética', 'monthly_price' => 49.00, 'is_active' => true]
+            ['name' => 'Módulo Uñas y Estética', 'monthly_price' => 20.00, 'is_active' => true]
         );
         $pistasModule = Module::updateOrCreate(
             ['key' => Module::KEY_PISTAS],
-            ['name' => 'Módulo Pistas Deportivas', 'monthly_price' => 69.00, 'is_active' => true]
+            ['name' => 'Módulo Pistas Deportivas', 'monthly_price' => 20.00, 'is_active' => true]
         );
         $restauranteModule = Module::updateOrCreate(
             ['key' => Module::KEY_RESTAURANTE],
-            ['name' => 'Módulo Restaurante y Carta QR', 'monthly_price' => 59.00, 'is_active' => true]
+            ['name' => 'Módulo Restaurante y Carta QR', 'monthly_price' => 20.00, 'is_active' => true]
         );
         $latinosModule = Module::updateOrCreate(
             ['key' => Module::KEY_LATINOS],
-            ['name' => 'Módulo Tienda Productos Latinos', 'monthly_price' => 59.00, 'is_active' => true]
+            ['name' => 'Módulo Tienda Productos Latinos', 'monthly_price' => 20.00, 'is_active' => true]
         );
         $distribuidoraModule = Module::updateOrCreate(
             ['key' => Module::KEY_DISTRIBUIDORA],
-            ['name' => 'Módulo Distribuidora 24h B2B', 'monthly_price' => 79.00, 'is_active' => true]
+            ['name' => 'Módulo Distribuidora 24h B2B', 'monthly_price' => 20.00, 'is_active' => true]
         );
         $reformasModule = Module::updateOrCreate(
             ['key' => Module::KEY_REFORMAS],
-            ['name' => 'Módulo Reformas y Presupuestos', 'monthly_price' => 59.00, 'is_active' => true]
+            ['name' => 'Módulo Reformas y Presupuestos', 'monthly_price' => 20.00, 'is_active' => true]
         );
         $limpiezaModule = Module::updateOrCreate(
             ['key' => Module::KEY_LIMPIEZA],
-            ['name' => 'Módulo Servicios de Limpieza', 'monthly_price' => 49.00, 'is_active' => true]
+            ['name' => 'Módulo Servicios de Limpieza', 'monthly_price' => 20.00, 'is_active' => true]
         );
         $tesoreriaModule = Module::updateOrCreate(
             ['key' => Module::KEY_TESORERIA],
-            ['name' => 'Módulo Control de Caja y Tesorería', 'monthly_price' => 29.00, 'is_active' => true]
+            ['name' => 'Módulo Control de Caja y Tesorería', 'monthly_price' => 20.00, 'is_active' => true]
         );
 
         $nextWorkday = $this->nextBusinessDay(now());
