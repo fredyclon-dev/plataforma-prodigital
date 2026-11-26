@@ -18,7 +18,7 @@
                 <span class="hidden md:inline text-xs text-[#57534E]">{{ $user?->name }}</span>
                 @if ($user?->is_superadmin)
                     <a href="{{ url('/admin') }}" class="px-3 py-1.5 rounded-md border border-[#E5E5E0] text-xs font-medium text-[#121212] hover:border-[#121212] transition-colors duration-150">
-                        Panel /admin
+                        Panel Admin
                     </a>
                 @endif
                 <form method="POST" action="{{ route('sales.logout') }}">
@@ -206,21 +206,19 @@
                     <div class="flex items-center gap-2.5 text-xs uppercase tracking-[0.12em] text-[#57534E] font-semibold">
                         <span class="w-2.5 h-2.5 rounded-sm inline-block" style="background-color: {{ $accent }};"></span>
                         <span>Pliego {{ $spread['number'] }} · {{ $spread['category_tag'] }}</span>
-                        <span>·</span>
-                        <span class="font-mono normal-case">{{ $spread['route_pattern'] }}</span>
                     </div>
                     <h2 class="mt-2 text-2xl sm:text-3xl font-display font-bold text-[#121212]">
                         {{ $spread['sector_title'] }}
                     </h2>
                     @if ($spread['demo_tenant'])
                         <p class="mt-1 text-xs text-[#57534E]">
-                            Entorno demo activo: <strong class="text-[#121212]">{{ $spread['demo_tenant']->name }}</strong> ({{ $spread['demo_tenant']->slug }})
+                            Ejemplo en vivo: <strong class="text-[#121212]">{{ $spread['demo_tenant']->name }}</strong>
                         </p>
                     @endif
                 </div>
 
                 <div class="text-left sm:text-right shrink-0">
-                    <p class="text-[11px] uppercase tracking-[0.1em] text-[#57534E]">Cuota mensual SaaS</p>
+                    <p class="text-[11px] uppercase tracking-[0.1em] text-[#57534E]">Cuota mensual</p>
                     <p class="text-2xl sm:text-3xl font-display font-bold text-[#121212]">
                         {{ number_format($spread['monthly_price'], 2, ',', '.') }} €<span class="text-xs font-normal text-[#57534E]">/mes</span>
                     </p>
@@ -257,7 +255,7 @@
                         <div class="mt-6 rounded-md border border-[#E5E5E0] bg-[#F8F7F4] p-4">
                             <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[#E5E5E0]">
                                 <span class="text-xs font-display font-bold text-[#121212]">{{ $spread['demo_tenant']?->name ?? $spread['short_label'] }}</span>
-                                <span class="text-[11px] font-mono text-[#57534E]">{{ $spread['route_pattern'] }}</span>
+                                <span class="text-[11px] uppercase tracking-wider text-[#57534E]">Vista móvil</span>
                             </div>
                             <div class="space-y-2">
                                 @foreach ($spread['wireframe_items'] as $wfItem)
@@ -284,7 +282,6 @@
                                     <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
                                 </svg>
                             </a>
-                            <span class="text-[11px] font-mono text-[#57534E]">{{ parse_url($spread['public_url'], PHP_URL_PATH) }}</span>
                         @else
                             <span class="text-xs text-[#B45309]">Demo no configurada todavía para este sector.</span>
                         @endif
@@ -295,7 +292,7 @@
                 <div class="p-6 sm:p-8 flex flex-col justify-between gap-6 bg-[#F8F7F4]/40">
                     <div>
                         <p class="text-xs font-semibold uppercase tracking-[0.12em] text-[#57534E] mb-2">
-                            B · Panel del Negocio (/app) y Ventajas
+                            B · Panel de Gestión y Ventajas
                         </p>
                         <h3 class="text-lg font-display font-bold text-[#121212]">
                             Lo que controla el propietario cada día
@@ -322,12 +319,12 @@
                             </div>
                             @if ($spread['has_calendar_ics'])
                                 <div class="flex items-center justify-between">
-                                    <span>Sincronización Calendario (.ics / Google)</span>
+                                    <span>Sincronización con Google y Apple Calendar</span>
                                     <strong class="text-[#15803D]">Incluida</strong>
                                 </div>
                             @endif
                             <div class="flex items-center justify-between">
-                                <span>Add-on Control de Caja y CSV Gestoría</span>
+                                <span>Control de Caja y exportación para gestoría</span>
                                 <strong class="text-[#121212]">+{{ number_format($tesoreriaPrice, 2, ',', '.') }} €/mes</strong>
                             </div>
                         </div>
@@ -343,7 +340,6 @@
                                 <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
                             </svg>
                         </a>
-                        <span class="text-[11px] font-mono text-[#57534E]">/registro?module={{ $spread['key'] }}</span>
                     </div>
                 </div>
             </div>
