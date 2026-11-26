@@ -41,7 +41,7 @@ class AppPanelProvider extends PanelProvider
                         $tenant = Filament::getTenant();
 
                         return $tenant instanceof Tenant
-                            ? route('public.booking.show', ['tenant' => $tenant->slug])
+                            ? $tenant->primaryPublicUrl()
                             : '#';
                     }, shouldOpenInNewTab: true),
             ])

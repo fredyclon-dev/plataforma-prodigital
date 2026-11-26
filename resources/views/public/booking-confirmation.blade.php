@@ -60,11 +60,24 @@
         </dl>
 
         <div class="mt-8 flex flex-wrap gap-3">
-            <a href="{{ route('public.booking.show', ['tenant' => $tenant->slug]) }}" class="btn-brand px-5 py-2.5 rounded-md text-sm font-semibold">
+            @if (! empty($googleCalendarUrl))
+                <a href="{{ $googleCalendarUrl }}" target="_blank" rel="noopener" class="btn-brand px-5 py-2.5 rounded-md text-sm font-semibold inline-flex items-center gap-2">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                    Añadir a Google Calendar
+                </a>
+            @endif
+            @if (! empty($icsDownloadUrl))
+                <a href="{{ $icsDownloadUrl }}" class="px-5 py-2.5 rounded-md border border-[#E5E5E0] bg-white text-sm font-medium text-[#121212] hover:border-[#121212] transition-colors duration-150">
+                    Descargar evento .ics
+                </a>
+            @endif
+            <a href="{{ route('public.booking.show', ['tenant' => $tenant->slug]) }}" class="px-5 py-2.5 rounded-md border border-[#E5E5E0] bg-white text-sm font-medium text-[#121212] hover:border-[#121212] transition-colors duration-150">
                 Reservar otra cita
             </a>
             @if ($tenant->phone)
-                <a href="tel:{{ preg_replace('/\s+/', '', $tenant->phone) }}" class="px-5 py-2.5 rounded-md border border-[#E5E5E0] bg-white text-sm font-medium text-[#121212] hover:border-[#121212] transition-colors duration-150">
+                <a href="tel:{{ preg_replace('/\s+/', '', $tenant->phone) }}" class="px-5 py-2.5 rounded-md border border-[#E5E5E0] bg-white text-sm font-medium text-[#57534E] hover:text-[#121212] hover:border-[#121212] transition-colors duration-150">
                     Llamar a {{ $tenant->name }}
                 </a>
             @endif

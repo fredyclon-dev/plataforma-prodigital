@@ -94,6 +94,9 @@ class TenantResource extends Resource
                             ->label('Stripe Customer ID')
                             ->maxLength(255)
                             ->helperText('Nunca se almacena IBAN ni datos de tarjeta.'),
+                        Forms\Components\Toggle::make('is_demo')
+                            ->label('Negocio de demostración (Panel Ventas)')
+                            ->default(false),
                     ]),
             ]);
     }
@@ -139,6 +142,10 @@ class TenantResource extends Resource
                         'past_due', 'canceled' => 'danger',
                         default => 'gray',
                     }),
+                Tables\Columns\IconColumn::make('is_demo')
+                    ->label('Demo')
+                    ->boolean()
+                    ->toggleable(),
                 Tables\Columns\TextColumn::make('tenant_modules_count')
                     ->label('Módulos')
                     ->counts('tenantModules')
@@ -192,7 +199,7 @@ class TenantResource extends Resource
                 Tables\Actions\Action::make('public_web')
                     ->label('Web')
                     ->icon('heroicon-o-arrow-top-right-on-square')
-                    ->url(fn (Tenant $record): string => route('public.booking.show', ['tenant' => $record->slug]), shouldOpenInNewTab: true),
+                    ->url(fn (Tenant $record): string => $record->primaryPublicUrl(), shouldOpenInNewTab: true),
                 Tables\Actions\EditAction::make(),
             ])
             ->bulkActions([

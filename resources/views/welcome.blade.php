@@ -62,15 +62,15 @@
             <p class="text-xs font-semibold uppercase tracking-[0.12em] text-[#57534E] mb-4">Negocios activos en entorno local</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 @foreach ($demoTenants as $demoTenant)
-                    <a href="{{ route('public.booking.show', ['tenant' => $demoTenant->slug]) }}" class="editorial-card p-5 flex items-center justify-between gap-4 hover:border-[#121212] transition-colors duration-150">
+                    <a href="{{ $demoTenant->primaryPublicUrl() }}" class="editorial-card p-5 flex items-center justify-between gap-4 hover:border-[#121212] transition-colors duration-150">
                         <div class="flex items-center gap-3 min-w-0">
                             <span class="w-3 h-3 rounded-sm shrink-0" style="background-color: {{ $demoTenant->brand_color }};"></span>
                             <div class="min-w-0">
                                 <p class="text-sm font-semibold text-[#121212] truncate">{{ $demoTenant->name }}</p>
-                                <p class="text-xs text-[#57534E]">/b/{{ $demoTenant->slug }}</p>
+                                <p class="text-xs text-[#57534E]">{{ parse_url($demoTenant->primaryPublicUrl(), PHP_URL_PATH) }}{{ $demoTenant->is_demo ? ' · Demo' : '' }}</p>
                             </div>
                         </div>
-                        <span class="text-xs font-semibold text-[#121212] shrink-0">Abrir reservas</span>
+                        <span class="text-xs font-semibold text-[#121212] shrink-0">Abrir web</span>
                     </a>
                 @endforeach
             </div>

@@ -2,6 +2,12 @@
 
 namespace App\Policies;
 
-class CustomerPolicy extends BaseBarberiaPolicy
+use App\Models\Module;
+
+class CustomerPolicy extends BaseModulePolicy
 {
+    protected function allowedModuleKeys(): array
+    {
+        return Module::BOOKING_MODULE_KEYS;
+    }
 }

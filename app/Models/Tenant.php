@@ -26,9 +26,18 @@ class Tenant extends Model implements HasName
         'brand_color',
         'logo_path',
         'status',
+        'is_demo',
+        'calendar_token',
         'stripe_customer_id',
         'subscription_status',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_demo' => 'boolean',
+        ];
+    }
 
     protected static function booted(): void
     {
@@ -38,6 +47,9 @@ class Tenant extends Model implements HasName
             }
             if (empty($tenant->brand_color)) {
                 $tenant->brand_color = '#1B4332';
+            }
+            if (empty($tenant->calendar_token)) {
+                $tenant->calendar_token = bin2hex(random_bytes(32));
             }
         });
     }
@@ -103,6 +115,97 @@ class Tenant extends Model implements HasName
     public function appointments(): HasMany
     {
         return $this->hasMany(Appointment::class);
+    }
+
+    public function nailServices(): HasMany
+    {
+        return $this->hasMany(NailService::class);
+    }
+
+    public function nailSpecialists(): HasMany
+    {
+        return $this->hasMany(NailSpecialist::class);
+    }
+
+    public function nailAppointments(): HasMany
+    {
+        return $this->hasMany(NailAppointment::class);
+    }
+
+    public function sportsCourts(): HasMany
+    {
+        return $this->hasMany(SportsCourt::class);
+    }
+
+    public function courtBookings(): HasMany
+    {
+        return $this->hasMany(CourtBooking::class);
+    }
+
+    public function restaurantCategories(): HasMany
+    {
+        return $this->hasMany(RestaurantCategory::class);
+    }
+
+    public function restaurantDishes(): HasMany
+    {
+        return $this->hasMany(RestaurantDish::class);
+    }
+
+    public function restaurantTables(): HasMany
+    {
+        return $this->hasMany(RestaurantTable::class);
+    }
+
+    public function restaurantReservations(): HasMany
+    {
+        return $this->hasMany(RestaurantReservation::class);
+    }
+
+    public function ensureCalendarToken(): string
+    {
+        if (empty($this->calendar_token)) {
+            $this->update(['calendar_token' => bin2hex(random_bytes(32))]);
+        }
+
+        return (string) $this->calendar_token;
+    }
+
+    public function regenerateCalendarToken(): string
+    {
+        $token = bin2hex(random_bytes(32));
+        $this->update(['calendar_token' => $token]);
+
+        return $token;
+    }
+
+    /**
+     * @param  array<int, string>  $moduleKeys
+     */
+    public function hasAnyActiveModule(array $moduleKeys): bool
+    {
+        return $this->tenantModules()
+            ->where('status', TenantModule::STATUS_ACTIVE)
+            ->whereHas('module', fn ($q) => $q->whereIn('key', $moduleKeys)->where('is_active', true))
+            ->exists();
+    }
+
+    public function primaryPublicUrl(): string
+    {
+        if ($this->hasActiveModule(Module::KEY_BARBERIA)) {
+            return route('public.booking.show', ['tenant' => $this->slug]);
+        }
+        if ($this->hasActiveModule(Module::KEY_NAILS)) {
+            return route('public.nails.show', ['tenant' => $this->slug]);
+        }
+        if ($this->hasActiveModule(Module::KEY_PISTAS)) {
+            return route('public.pistas.show', ['tenant' => $this->slug]);
+        }
+        if ($this->hasActiveModule(Module::KEY_RESTAURANTE)) {
+            return route('public.restaurante.show', ['tenant' => $this->slug]);
+        }
+
+        return route('public.booking.show', ['tenant' => $this->slug]);
     }
 
     public function isActive(): bool

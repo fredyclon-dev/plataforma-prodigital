@@ -8,6 +8,7 @@ use App\Models\BarberService;
 use App\Models\Customer;
 use App\Models\Module;
 use App\Models\Tenant;
+use App\Services\Calendar\CalendarService;
 use Carbon\Carbon;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
@@ -171,15 +172,23 @@ class PublicBookingController extends Controller
         ]);
     }
 
-    public function confirmation(Tenant $tenant, string $bookingCode): View
+    public function confirmation(Tenant $tenant, string $bookingCode, CalendarService $calendarService): View
     {
         $appointment = Appointment::with(['barber', 'service', 'customer'])
             ->where('booking_code', $bookingCode)
             ->firstOrFail();
 
+        $event = $calendarService->eventFromBarberAppointment($tenant, $appointment);
+
         return view('public.booking-confirmation', [
             'tenant' => $tenant,
             'appointment' => $appointment,
+            'googleCalendarUrl' => $calendarService->buildGoogleCalendarUrl($event),
+            'icsDownloadUrl' => route('calendar.event.download', [
+                'tenant' => $tenant->slug,
+                'module' => Module::KEY_BARBERIA,
+                'bookingCode' => $appointment->booking_code,
+            ]),
         ]);
     }
 

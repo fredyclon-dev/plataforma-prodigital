@@ -12,6 +12,17 @@ class Module extends Model
     use HasFactory;
 
     public const KEY_BARBERIA = 'barberia';
+    public const KEY_NAILS = 'nails';
+    public const KEY_PISTAS = 'pistas';
+    public const KEY_RESTAURANTE = 'restaurante';
+
+    /** @var array<int, string> */
+    public const BOOKING_MODULE_KEYS = [
+        self::KEY_BARBERIA,
+        self::KEY_NAILS,
+        self::KEY_PISTAS,
+        self::KEY_RESTAURANTE,
+    ];
 
     protected $fillable = [
         'key',

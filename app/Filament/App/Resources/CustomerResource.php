@@ -2,9 +2,10 @@
 
 namespace App\Filament\App\Resources;
 
-use App\Filament\App\Resources\Concerns\RequiresBarberiaModule;
+use App\Filament\App\Resources\Concerns\RequiresModule;
 use App\Filament\App\Resources\CustomerResource\Pages;
 use App\Models\Customer;
+use App\Models\Module;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -13,7 +14,7 @@ use Filament\Tables\Table;
 
 class CustomerResource extends Resource
 {
-    use RequiresBarberiaModule;
+    use RequiresModule;
 
     protected static ?string $model = Customer::class;
 
@@ -21,13 +22,18 @@ class CustomerResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-identification';
 
-    protected static ?string $navigationGroup = 'Barbería';
+    protected static ?string $navigationGroup = 'Clientes y Agenda';
 
     protected static ?string $modelLabel = 'Cliente';
 
     protected static ?string $pluralModelLabel = 'Clientes';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 10;
+
+    protected static function requiredModuleKeys(): array
+    {
+        return Module::BOOKING_MODULE_KEYS;
+    }
 
     public static function form(Form $form): Form
     {
