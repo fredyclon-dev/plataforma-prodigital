@@ -4,11 +4,14 @@ namespace App\Filament\App\Widgets;
 
 use App\Models\Appointment;
 use App\Models\BarberService;
+use App\Models\CatalogOrder;
+use App\Models\CatalogProduct;
 use App\Models\CourtBooking;
 use App\Models\Customer;
 use App\Models\Module;
 use App\Models\NailAppointment;
 use App\Models\NailService;
+use App\Models\QuoteRequest;
 use App\Models\RestaurantDish;
 use App\Models\RestaurantReservation;
 use App\Models\SportsCourt;
@@ -19,7 +22,7 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class TenantOverviewWidget extends StatsOverviewWidget
 {
-    protected static ?int $sort = 1;
+    protected static ?int $sort = 2;
 
     protected function getStats(): array
     {
@@ -29,9 +32,9 @@ class TenantOverviewWidget extends StatsOverviewWidget
             return [];
         }
 
-        if (! $tenant->hasAnyActiveModule(Module::BOOKING_MODULE_KEYS)) {
+        if (! $tenant->hasAnyActiveModule(Module::CUSTOMER_MODULE_KEYS)) {
             return [
-                Stat::make('Módulos de agenda', 'Suspendido o pendiente')
+                Stat::make('Módulos de negocio', 'Suspendido o pendiente')
                     ->description('Contacta con soporte o completa la activación de tu suscripción.')
                     ->color('warning'),
                 Stat::make('Estado de cuenta', ucfirst($tenant->status))
@@ -108,6 +111,30 @@ class TenantOverviewWidget extends StatsOverviewWidget
             $stats[] = Stat::make('Platos en carta QR', (string) $availableDishes)
                 ->description('Publicados en /r/'.$tenant->slug)
                 ->color('gray');
+        }
+
+        if ($tenant->hasAnyActiveModule(Module::CATALOG_MODULE_KEYS)) {
+            $pendingOrders = CatalogOrder::whereIn('status', [CatalogOrder::STATUS_PENDING, CatalogOrder::STATUS_CONFIRMED, CatalogOrder::STATUS_PREPARING])->count();
+            $activeProducts = CatalogProduct::where('is_active', true)->count();
+
+            $stats[] = Stat::make('Pedidos en curso', (string) $pendingOrders)
+                ->description('Pendientes de preparación o entrega')
+                ->color('primary');
+            $stats[] = Stat::make('Productos activos', (string) $activeProducts)
+                ->description('Publicados en catálogo web')
+                ->color('gray');
+        }
+
+        if ($tenant->hasAnyActiveModule(Module::QUOTES_MODULE_KEYS)) {
+            $newQuotes = QuoteRequest::whereIn('status', [QuoteRequest::STATUS_NEW, QuoteRequest::STATUS_CONTACTED])->count();
+            $wonQuotes = QuoteRequest::where('status', QuoteRequest::STATUS_WON)->count();
+
+            $stats[] = Stat::make('Presupuestos abiertos', (string) $newQuotes)
+                ->description('Leads pendientes de cierre')
+                ->color('primary');
+            $stats[] = Stat::make('Trabajos aceptados', (string) $wonQuotes)
+                ->description('Solicitudes convertidas')
+                ->color('success');
         }
 
         $stats[] = Stat::make('Clientes', (string) Customer::count())

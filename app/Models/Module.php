@@ -15,6 +15,11 @@ class Module extends Model
     public const KEY_NAILS = 'nails';
     public const KEY_PISTAS = 'pistas';
     public const KEY_RESTAURANTE = 'restaurante';
+    public const KEY_LATINOS = 'latinos';
+    public const KEY_DISTRIBUIDORA = 'distribuidora';
+    public const KEY_REFORMAS = 'reformas';
+    public const KEY_LIMPIEZA = 'limpieza';
+    public const KEY_TESORERIA = 'tesoreria';
 
     /** @var array<int, string> */
     public const BOOKING_MODULE_KEYS = [
@@ -22,6 +27,30 @@ class Module extends Model
         self::KEY_NAILS,
         self::KEY_PISTAS,
         self::KEY_RESTAURANTE,
+    ];
+
+    /** @var array<int, string> */
+    public const CATALOG_MODULE_KEYS = [
+        self::KEY_LATINOS,
+        self::KEY_DISTRIBUIDORA,
+    ];
+
+    /** @var array<int, string> */
+    public const QUOTES_MODULE_KEYS = [
+        self::KEY_REFORMAS,
+        self::KEY_LIMPIEZA,
+    ];
+
+    /** @var array<int, string> */
+    public const CUSTOMER_MODULE_KEYS = [
+        self::KEY_BARBERIA,
+        self::KEY_NAILS,
+        self::KEY_PISTAS,
+        self::KEY_RESTAURANTE,
+        self::KEY_LATINOS,
+        self::KEY_DISTRIBUIDORA,
+        self::KEY_REFORMAS,
+        self::KEY_LIMPIEZA,
     ];
 
     protected $fillable = [

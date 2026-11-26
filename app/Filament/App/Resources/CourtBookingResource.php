@@ -197,6 +197,15 @@ class CourtBookingResource extends Resource
                     ]),
             ])
             ->actions([
+                Tables\Actions\Action::make('complete')
+                    ->label('Completar')
+                    ->icon('heroicon-o-check')
+                    ->color('success')
+                    ->visible(fn (CourtBooking $record): bool => $record->status === CourtBooking::STATUS_CONFIRMED)
+                    ->action(function (CourtBooking $record): void {
+                        $record->update(['status' => CourtBooking::STATUS_COMPLETED]);
+                        app(\App\Services\Cashflow\CashflowService::class)->recordFromCourtBooking($record);
+                    }),
                 Tables\Actions\EditAction::make(),
             ]);
     }

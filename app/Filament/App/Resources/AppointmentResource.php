@@ -203,7 +203,10 @@ class AppointmentResource extends Resource
                     ->icon('heroicon-o-check')
                     ->color('success')
                     ->visible(fn (Appointment $record): bool => $record->status === Appointment::STATUS_CONFIRMED)
-                    ->action(fn (Appointment $record) => $record->update(['status' => Appointment::STATUS_COMPLETED])),
+                    ->action(function (Appointment $record): void {
+                        $record->update(['status' => Appointment::STATUS_COMPLETED]);
+                        app(\App\Services\Cashflow\CashflowService::class)->recordFromBarberAppointment($record);
+                    }),
                 Tables\Actions\EditAction::make(),
             ]);
     }

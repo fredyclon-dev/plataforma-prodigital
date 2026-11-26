@@ -1,11 +1,15 @@
 <?php
 
 use App\Http\Controllers\CalendarFeedController;
+use App\Http\Controllers\CashflowExportController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PublicBookingController;
+use App\Http\Controllers\PublicCatalogController;
 use App\Http\Controllers\PublicCourtController;
 use App\Http\Controllers\PublicNailsController;
+use App\Http\Controllers\PublicQuoteController;
 use App\Http\Controllers\PublicRestaurantController;
+use App\Models\Module;
 use App\Models\Tenant;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -107,3 +111,68 @@ Route::get('/calendar/{tenant:slug}/{calendar_token}.ics', [CalendarFeedControll
 Route::get('/calendar/{tenant:slug}/evento/{module}/{bookingCode}.ics', [CalendarFeedController::class, 'downloadEvent'])
     ->middleware('tenant.public')
     ->name('calendar.event.download');
+
+// Web pública Productos Latinos (/l/{tenant:slug})
+Route::prefix('l/{tenant:slug}')
+    ->middleware('tenant.public')
+    ->group(function () {
+        Route::get('/', [PublicCatalogController::class, 'show'])
+            ->defaults('moduleKey', Module::KEY_LATINOS)
+            ->name('public.latinos.show');
+        Route::post('/pedido', [PublicCatalogController::class, 'store'])
+            ->defaults('moduleKey', Module::KEY_LATINOS)
+            ->name('public.latinos.store');
+        Route::get('/pedido/{orderCode}', [PublicCatalogController::class, 'confirmation'])
+            ->defaults('moduleKey', Module::KEY_LATINOS)
+            ->name('public.latinos.confirmation');
+    });
+
+// Web pública Distribuidora 24h (/d/{tenant:slug})
+Route::prefix('d/{tenant:slug}')
+    ->middleware('tenant.public')
+    ->group(function () {
+        Route::get('/', [PublicCatalogController::class, 'show'])
+            ->defaults('moduleKey', Module::KEY_DISTRIBUIDORA)
+            ->name('public.distribuidora.show');
+        Route::post('/pedido', [PublicCatalogController::class, 'store'])
+            ->defaults('moduleKey', Module::KEY_DISTRIBUIDORA)
+            ->name('public.distribuidora.store');
+        Route::get('/pedido/{orderCode}', [PublicCatalogController::class, 'confirmation'])
+            ->defaults('moduleKey', Module::KEY_DISTRIBUIDORA)
+            ->name('public.distribuidora.confirmation');
+    });
+
+// Web pública Reformas (/ref/{tenant:slug})
+Route::prefix('ref/{tenant:slug}')
+    ->middleware('tenant.public')
+    ->group(function () {
+        Route::get('/', [PublicQuoteController::class, 'show'])
+            ->defaults('moduleKey', Module::KEY_REFORMAS)
+            ->name('public.reformas.show');
+        Route::post('/presupuesto', [PublicQuoteController::class, 'store'])
+            ->defaults('moduleKey', Module::KEY_REFORMAS)
+            ->name('public.reformas.store');
+        Route::get('/presupuesto/{quoteCode}', [PublicQuoteController::class, 'confirmation'])
+            ->defaults('moduleKey', Module::KEY_REFORMAS)
+            ->name('public.reformas.confirmation');
+    });
+
+// Web pública Limpieza (/lim/{tenant:slug})
+Route::prefix('lim/{tenant:slug}')
+    ->middleware('tenant.public')
+    ->group(function () {
+        Route::get('/', [PublicQuoteController::class, 'show'])
+            ->defaults('moduleKey', Module::KEY_LIMPIEZA)
+            ->name('public.limpieza.show');
+        Route::post('/presupuesto', [PublicQuoteController::class, 'store'])
+            ->defaults('moduleKey', Module::KEY_LIMPIEZA)
+            ->name('public.limpieza.store');
+        Route::get('/presupuesto/{quoteCode}', [PublicQuoteController::class, 'confirmation'])
+            ->defaults('moduleKey', Module::KEY_LIMPIEZA)
+            ->name('public.limpieza.confirmation');
+    });
+
+// Exportación CSV de Tesorería (UTF-8 BOM) aislada por tenant autenticado
+Route::get('/app/{tenant:slug}/tesoreria/exportar-csv', CashflowExportController::class)
+    ->middleware('auth')
+    ->name('app.tesoreria.export');

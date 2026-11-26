@@ -32,7 +32,7 @@ class CustomerResource extends Resource
 
     protected static function requiredModuleKeys(): array
     {
-        return Module::BOOKING_MODULE_KEYS;
+        return Module::CUSTOMER_MODULE_KEYS;
     }
 
     public static function form(Form $form): Form

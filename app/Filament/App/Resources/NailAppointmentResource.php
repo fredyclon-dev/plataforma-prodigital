@@ -203,7 +203,10 @@ class NailAppointmentResource extends Resource
                     ->icon('heroicon-o-check')
                     ->color('success')
                     ->visible(fn (NailAppointment $record): bool => $record->status === NailAppointment::STATUS_CONFIRMED)
-                    ->action(fn (NailAppointment $record) => $record->update(['status' => NailAppointment::STATUS_COMPLETED])),
+                    ->action(function (NailAppointment $record): void {
+                        $record->update(['status' => NailAppointment::STATUS_COMPLETED]);
+                        app(\App\Services\Cashflow\CashflowService::class)->recordFromNailAppointment($record);
+                    }),
                 Tables\Actions\EditAction::make(),
             ]);
     }

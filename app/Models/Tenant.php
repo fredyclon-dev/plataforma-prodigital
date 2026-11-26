@@ -162,6 +162,41 @@ class Tenant extends Model implements HasName
         return $this->hasMany(RestaurantReservation::class);
     }
 
+    public function catalogCategories(): HasMany
+    {
+        return $this->hasMany(CatalogCategory::class);
+    }
+
+    public function catalogProducts(): HasMany
+    {
+        return $this->hasMany(CatalogProduct::class);
+    }
+
+    public function catalogOrders(): HasMany
+    {
+        return $this->hasMany(CatalogOrder::class);
+    }
+
+    public function servicePackages(): HasMany
+    {
+        return $this->hasMany(ServicePackage::class);
+    }
+
+    public function portfolioProjects(): HasMany
+    {
+        return $this->hasMany(PortfolioProject::class);
+    }
+
+    public function quoteRequests(): HasMany
+    {
+        return $this->hasMany(QuoteRequest::class);
+    }
+
+    public function cashflowMovements(): HasMany
+    {
+        return $this->hasMany(CashflowMovement::class);
+    }
+
     public function ensureCalendarToken(): string
     {
         if (empty($this->calendar_token)) {
@@ -203,6 +238,18 @@ class Tenant extends Model implements HasName
         }
         if ($this->hasActiveModule(Module::KEY_RESTAURANTE)) {
             return route('public.restaurante.show', ['tenant' => $this->slug]);
+        }
+        if ($this->hasActiveModule(Module::KEY_LATINOS)) {
+            return route('public.latinos.show', ['tenant' => $this->slug]);
+        }
+        if ($this->hasActiveModule(Module::KEY_DISTRIBUIDORA)) {
+            return route('public.distribuidora.show', ['tenant' => $this->slug]);
+        }
+        if ($this->hasActiveModule(Module::KEY_REFORMAS)) {
+            return route('public.reformas.show', ['tenant' => $this->slug]);
+        }
+        if ($this->hasActiveModule(Module::KEY_LIMPIEZA)) {
+            return route('public.limpieza.show', ['tenant' => $this->slug]);
         }
 
         return route('public.booking.show', ['tenant' => $this->slug]);

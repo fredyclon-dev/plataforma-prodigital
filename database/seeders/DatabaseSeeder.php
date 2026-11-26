@@ -5,6 +5,11 @@ namespace Database\Seeders;
 use App\Models\Appointment;
 use App\Models\Barber;
 use App\Models\BarberService;
+use App\Models\CashflowMovement;
+use App\Models\CatalogCategory;
+use App\Models\CatalogOrder;
+use App\Models\CatalogOrderItem;
+use App\Models\CatalogProduct;
 use App\Models\Contract;
 use App\Models\CourtBooking;
 use App\Models\Customer;
@@ -12,10 +17,13 @@ use App\Models\Module;
 use App\Models\NailAppointment;
 use App\Models\NailService;
 use App\Models\NailSpecialist;
+use App\Models\PortfolioProject;
+use App\Models\QuoteRequest;
 use App\Models\RestaurantCategory;
 use App\Models\RestaurantDish;
 use App\Models\RestaurantReservation;
 use App\Models\RestaurantTable;
+use App\Models\ServicePackage;
 use App\Models\SportsCourt;
 use App\Models\Tenant;
 use App\Models\TenantModule;
@@ -39,56 +47,52 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 2. Catálogo de módulos (Fase 1 + Fase 2 Oleada 1)
+        // 2. Catálogo completo de módulos (Fase 1 + Oleada 1 + Oleada 2)
         $barberiaModule = Module::updateOrCreate(
             ['key' => Module::KEY_BARBERIA],
-            [
-                'name' => 'Módulo Barbería y Reservas',
-                'monthly_price' => 49.00,
-                'is_active' => true,
-            ]
+            ['name' => 'Módulo Barbería y Reservas', 'monthly_price' => 49.00, 'is_active' => true]
         );
-
         $nailsModule = Module::updateOrCreate(
             ['key' => Module::KEY_NAILS],
-            [
-                'name' => 'Módulo Uñas y Estética',
-                'monthly_price' => 49.00,
-                'is_active' => true,
-            ]
+            ['name' => 'Módulo Uñas y Estética', 'monthly_price' => 49.00, 'is_active' => true]
         );
-
         $pistasModule = Module::updateOrCreate(
             ['key' => Module::KEY_PISTAS],
-            [
-                'name' => 'Módulo Pistas Deportivas',
-                'monthly_price' => 69.00,
-                'is_active' => true,
-            ]
+            ['name' => 'Módulo Pistas Deportivas', 'monthly_price' => 69.00, 'is_active' => true]
         );
-
         $restauranteModule = Module::updateOrCreate(
             ['key' => Module::KEY_RESTAURANTE],
-            [
-                'name' => 'Módulo Restaurante y Carta QR',
-                'monthly_price' => 59.00,
-                'is_active' => true,
-            ]
+            ['name' => 'Módulo Restaurante y Carta QR', 'monthly_price' => 59.00, 'is_active' => true]
+        );
+        $latinosModule = Module::updateOrCreate(
+            ['key' => Module::KEY_LATINOS],
+            ['name' => 'Módulo Tienda Productos Latinos', 'monthly_price' => 59.00, 'is_active' => true]
+        );
+        $distribuidoraModule = Module::updateOrCreate(
+            ['key' => Module::KEY_DISTRIBUIDORA],
+            ['name' => 'Módulo Distribuidora 24h B2B', 'monthly_price' => 79.00, 'is_active' => true]
+        );
+        $reformasModule = Module::updateOrCreate(
+            ['key' => Module::KEY_REFORMAS],
+            ['name' => 'Módulo Reformas y Presupuestos', 'monthly_price' => 59.00, 'is_active' => true]
+        );
+        $limpiezaModule = Module::updateOrCreate(
+            ['key' => Module::KEY_LIMPIEZA],
+            ['name' => 'Módulo Servicios de Limpieza', 'monthly_price' => 49.00, 'is_active' => true]
+        );
+        $tesoreriaModule = Module::updateOrCreate(
+            ['key' => Module::KEY_TESORERIA],
+            ['name' => 'Módulo Control de Caja y Tesorería', 'monthly_price' => 29.00, 'is_active' => true]
         );
 
         $nextWorkday = $this->nextBusinessDay(now());
         $secondWorkday = $this->nextBusinessDay($nextWorkday->copy()->addDay());
 
-        // 3. Fase 1 — Barbería de prueba 1: Barbería Tramuntana (Palma Centro)
+        // 3. Fase 1 — Barbería Tramuntana (Palma Centro)
         $tramuntanaOwner = User::updateOrCreate(
             ['email' => 'marc@tramuntana.test'],
-            [
-                'name' => 'Marc Soler',
-                'password' => Hash::make('Barberia2026!'),
-                'is_superadmin' => false,
-            ]
+            ['name' => 'Marc Soler', 'password' => Hash::make('Barberia2026!'), 'is_superadmin' => false]
         );
-
         $tramuntana = Tenant::updateOrCreate(
             ['slug' => 'barberia-tramuntana'],
             [
@@ -104,129 +108,39 @@ class DatabaseSeeder extends Seeder
             ]
         );
         $tramuntana->ensureCalendarToken();
-
-        $tramuntana->users()->syncWithoutDetaching([
-            $tramuntanaOwner->getKey() => ['role' => 'owner'],
-        ]);
-
+        $tramuntana->users()->syncWithoutDetaching([$tramuntanaOwner->getKey() => ['role' => 'owner']]);
         TenantModule::updateOrCreate(
-            [
-                'tenant_id' => $tramuntana->getKey(),
-                'module_id' => $barberiaModule->getKey(),
-            ],
-            [
-                'status' => TenantModule::STATUS_ACTIVE,
-                'activated_at' => now()->subDays(20),
-            ]
+            ['tenant_id' => $tramuntana->getKey(), 'module_id' => $barberiaModule->getKey()],
+            ['status' => TenantModule::STATUS_ACTIVE, 'activated_at' => now()->subDays(20)]
         );
 
         TenantContext::runFor($tramuntana, function () use ($tramuntana, $nextWorkday, $secondWorkday): void {
             Contract::updateOrCreate(
                 ['external_id' => 'ys_demo_tramuntana_001'],
-                [
-                    'tenant_id' => $tramuntana->getKey(),
-                    'provider' => 'yousign',
-                    'status' => Contract::STATUS_SIGNED,
-                    'signed_at' => now()->subDays(20),
-                    'pdf_url' => url('/storage/contracts/ys_demo_tramuntana_001.pdf'),
-                ]
+                ['tenant_id' => $tramuntana->getKey(), 'provider' => 'yousign', 'status' => Contract::STATUS_SIGNED, 'signed_at' => now()->subDays(20), 'pdf_url' => url('/storage/contracts/ys_demo_tramuntana_001.pdf')]
             );
+            $marc = Barber::firstOrCreate(['name' => 'Marc Soler'], ['specialty' => 'Corte clásico a tijera y navaja', 'is_active' => true]);
+            $joan = Barber::firstOrCreate(['name' => 'Joan Ripoll'], ['specialty' => 'Degradados y arreglo de barba', 'is_active' => true]);
 
-            $marc = Barber::firstOrCreate(
-                ['name' => 'Marc Soler'],
-                ['specialty' => 'Corte clásico a tijera y navaja', 'is_active' => true]
-            );
-            $joan = Barber::firstOrCreate(
-                ['name' => 'Joan Ripoll'],
-                ['specialty' => 'Degradados y arreglo de barba', 'is_active' => true]
-            );
+            $corteClasico = BarberService::firstOrCreate(['name' => 'Corte Clásico'], ['duration_minutes' => 30, 'price' => 22.00, 'is_active' => true]);
+            $corteBarba = BarberService::firstOrCreate(['name' => 'Corte y Arreglo de Barba'], ['duration_minutes' => 45, 'price' => 32.00, 'is_active' => true]);
+            BarberService::firstOrCreate(['name' => 'Afeitado Tradicional a Navaja'], ['duration_minutes' => 30, 'price' => 20.00, 'is_active' => true]);
+            BarberService::firstOrCreate(['name' => 'Perfilado de Barba'], ['duration_minutes' => 20, 'price' => 15.00, 'is_active' => true]);
 
-            $corteClasico = BarberService::firstOrCreate(
-                ['name' => 'Corte Clásico'],
-                ['duration_minutes' => 30, 'price' => 22.00, 'is_active' => true]
-            );
-            $corteBarba = BarberService::firstOrCreate(
-                ['name' => 'Corte y Arreglo de Barba'],
-                ['duration_minutes' => 45, 'price' => 32.00, 'is_active' => true]
-            );
-            BarberService::firstOrCreate(
-                ['name' => 'Afeitado Tradicional a Navaja'],
-                ['duration_minutes' => 30, 'price' => 20.00, 'is_active' => true]
-            );
-            BarberService::firstOrCreate(
-                ['name' => 'Perfilado de Barba'],
-                ['duration_minutes' => 20, 'price' => 15.00, 'is_active' => true]
-            );
+            $c1 = Customer::firstOrCreate(['phone' => '611 200 301'], ['name' => 'Jaume Oliver', 'email' => 'jaume.oliver@ejemplo.es', 'notes' => 'Prefiere degradado medio.']);
+            $c2 = Customer::firstOrCreate(['phone' => '611 200 302'], ['name' => 'Biel Rosselló', 'email' => 'biel.rossello@ejemplo.es', 'notes' => 'Barba perfilada a navaja.']);
+            $c3 = Customer::firstOrCreate(['phone' => '611 200 303'], ['name' => 'Mateu Vallespir', 'email' => null, 'notes' => 'Cliente habitual de mañanas.']);
 
-            $c1 = Customer::firstOrCreate(
-                ['phone' => '611 200 301'],
-                ['name' => 'Jaume Oliver', 'email' => 'jaume.oliver@ejemplo.es', 'notes' => 'Prefiere degradado medio.']
-            );
-            $c2 = Customer::firstOrCreate(
-                ['phone' => '611 200 302'],
-                ['name' => 'Biel Rosselló', 'email' => 'biel.rossello@ejemplo.es', 'notes' => 'Barba perfilada a navaja.']
-            );
-            $c3 = Customer::firstOrCreate(
-                ['phone' => '611 200 303'],
-                ['name' => 'Mateu Vallespir', 'email' => null, 'notes' => 'Cliente habitual de mañanas.']
-            );
-
-            Appointment::firstOrCreate(
-                [
-                    'barber_id' => $marc->getKey(),
-                    'date' => $nextWorkday->format('Y-m-d'),
-                    'start_time' => '10:00:00',
-                ],
-                [
-                    'service_id' => $corteClasico->getKey(),
-                    'customer_id' => $c1->getKey(),
-                    'end_time' => '10:30:00',
-                    'status' => Appointment::STATUS_CONFIRMED,
-                    'booking_code' => 'PD-TRM001',
-                ]
-            );
-
-            Appointment::firstOrCreate(
-                [
-                    'barber_id' => $joan->getKey(),
-                    'date' => $nextWorkday->format('Y-m-d'),
-                    'start_time' => '11:00:00',
-                ],
-                [
-                    'service_id' => $corteBarba->getKey(),
-                    'customer_id' => $c2->getKey(),
-                    'end_time' => '11:45:00',
-                    'status' => Appointment::STATUS_CONFIRMED,
-                    'booking_code' => 'PD-TRM002',
-                ]
-            );
-
-            Appointment::firstOrCreate(
-                [
-                    'barber_id' => $marc->getKey(),
-                    'date' => $secondWorkday->format('Y-m-d'),
-                    'start_time' => '16:30:00',
-                ],
-                [
-                    'service_id' => $corteClasico->getKey(),
-                    'customer_id' => $c3->getKey(),
-                    'end_time' => '17:00:00',
-                    'status' => Appointment::STATUS_CONFIRMED,
-                    'booking_code' => 'PD-TRM003',
-                ]
-            );
+            Appointment::firstOrCreate(['barber_id' => $marc->getKey(), 'date' => $nextWorkday->format('Y-m-d'), 'start_time' => '10:00:00'], ['service_id' => $corteClasico->getKey(), 'customer_id' => $c1->getKey(), 'end_time' => '10:30:00', 'status' => Appointment::STATUS_CONFIRMED, 'booking_code' => 'PD-TRM001']);
+            Appointment::firstOrCreate(['barber_id' => $joan->getKey(), 'date' => $nextWorkday->format('Y-m-d'), 'start_time' => '11:00:00'], ['service_id' => $corteBarba->getKey(), 'customer_id' => $c2->getKey(), 'end_time' => '11:45:00', 'status' => Appointment::STATUS_CONFIRMED, 'booking_code' => 'PD-TRM002']);
+            Appointment::firstOrCreate(['barber_id' => $marc->getKey(), 'date' => $secondWorkday->format('Y-m-d'), 'start_time' => '16:30:00'], ['service_id' => $corteClasico->getKey(), 'customer_id' => $c3->getKey(), 'end_time' => '17:00:00', 'status' => Appointment::STATUS_CONFIRMED, 'booking_code' => 'PD-TRM003']);
         });
 
-        // 4. Fase 1 — Barbería de prueba 2: Salón Santa Catalina (Palma - Santa Catalina)
+        // 4. Fase 1 — Salón Santa Catalina
         $catalinaOwner = User::updateOrCreate(
             ['email' => 'pau@santacatalina.test'],
-            [
-                'name' => 'Pau Nadal',
-                'password' => Hash::make('Barberia2026!'),
-                'is_superadmin' => false,
-            ]
+            ['name' => 'Pau Nadal', 'password' => Hash::make('Barberia2026!'), 'is_superadmin' => false]
         );
-
         $catalina = Tenant::updateOrCreate(
             ['slug' => 'salon-santa-catalina'],
             [
@@ -242,509 +156,225 @@ class DatabaseSeeder extends Seeder
             ]
         );
         $catalina->ensureCalendarToken();
-
-        $catalina->users()->syncWithoutDetaching([
-            $catalinaOwner->getKey() => ['role' => 'owner'],
-        ]);
-
+        $catalina->users()->syncWithoutDetaching([$catalinaOwner->getKey() => ['role' => 'owner']]);
         TenantModule::updateOrCreate(
-            [
-                'tenant_id' => $catalina->getKey(),
-                'module_id' => $barberiaModule->getKey(),
-            ],
-            [
-                'status' => TenantModule::STATUS_ACTIVE,
-                'activated_at' => now()->subDays(12),
-            ]
+            ['tenant_id' => $catalina->getKey(), 'module_id' => $barberiaModule->getKey()],
+            ['status' => TenantModule::STATUS_ACTIVE, 'activated_at' => now()->subDays(12)]
         );
 
         TenantContext::runFor($catalina, function () use ($catalina, $nextWorkday, $secondWorkday): void {
             Contract::updateOrCreate(
                 ['external_id' => 'ys_demo_catalina_001'],
-                [
-                    'tenant_id' => $catalina->getKey(),
-                    'provider' => 'yousign',
-                    'status' => Contract::STATUS_SIGNED,
-                    'signed_at' => now()->subDays(12),
-                    'pdf_url' => url('/storage/contracts/ys_demo_catalina_001.pdf'),
-                ]
+                ['tenant_id' => $catalina->getKey(), 'provider' => 'yousign', 'status' => Contract::STATUS_SIGNED, 'signed_at' => now()->subDays(12), 'pdf_url' => url('/storage/contracts/ys_demo_catalina_001.pdf')]
             );
-
-            $pau = Barber::firstOrCreate(
-                ['name' => 'Pau Nadal'],
-                ['specialty' => 'Estilismo masculino y tijera', 'is_active' => true]
-            );
-            $tomeu = Barber::firstOrCreate(
-                ['name' => 'Tomeu Ferrer'],
-                ['specialty' => 'Skin fade y diseño de barba', 'is_active' => true]
-            );
-
-            $corteEditorial = BarberService::firstOrCreate(
-                ['name' => 'Corte Editorial'],
-                ['duration_minutes' => 35, 'price' => 25.00, 'is_active' => true]
-            );
-            $ritualBarba = BarberService::firstOrCreate(
-                ['name' => 'Ritual Barba con Toalla Caliente'],
-                ['duration_minutes' => 30, 'price' => 19.00, 'is_active' => true]
-            );
-            BarberService::firstOrCreate(
-                ['name' => 'Pack Corte y Ritual Completo'],
-                ['duration_minutes' => 60, 'price' => 40.00, 'is_active' => true]
-            );
-
-            $sc1 = Customer::firstOrCreate(
-                ['phone' => '622 400 810'],
-                ['name' => 'Andreu Gelabert', 'email' => 'andreu.gelabert@ejemplo.es', 'notes' => 'Corte textura superior.']
-            );
-            $sc2 = Customer::firstOrCreate(
-                ['phone' => '622 400 811'],
-                ['name' => 'Lluc Canyelles', 'email' => 'lluc.canyelles@ejemplo.es', 'notes' => 'Alergia a loción mentolada.']
-            );
-
-            Appointment::firstOrCreate(
-                [
-                    'barber_id' => $pau->getKey(),
-                    'date' => $nextWorkday->format('Y-m-d'),
-                    'start_time' => '10:30:00',
-                ],
-                [
-                    'service_id' => $corteEditorial->getKey(),
-                    'customer_id' => $sc1->getKey(),
-                    'end_time' => '11:05:00',
-                    'status' => Appointment::STATUS_CONFIRMED,
-                    'booking_code' => 'PD-CAT001',
-                ]
-            );
-
-            Appointment::firstOrCreate(
-                [
-                    'barber_id' => $tomeu->getKey(),
-                    'date' => $secondWorkday->format('Y-m-d'),
-                    'start_time' => '17:00:00',
-                ],
-                [
-                    'service_id' => $ritualBarba->getKey(),
-                    'customer_id' => $sc2->getKey(),
-                    'end_time' => '17:30:00',
-                    'status' => Appointment::STATUS_CONFIRMED,
-                    'booking_code' => 'PD-CAT002',
-                ]
-            );
+            $pau = Barber::firstOrCreate(['name' => 'Pau Nadal'], ['specialty' => 'Estilismo masculino y tijera', 'is_active' => true]);
+            $tomeu = Barber::firstOrCreate(['name' => 'Tomeu Ferrer'], ['specialty' => 'Skin fade y diseño de barba', 'is_active' => true]);
+            $corteEditorial = BarberService::firstOrCreate(['name' => 'Corte Editorial'], ['duration_minutes' => 35, 'price' => 25.00, 'is_active' => true]);
+            $ritualBarba = BarberService::firstOrCreate(['name' => 'Ritual Barba con Toalla Caliente'], ['duration_minutes' => 30, 'price' => 19.00, 'is_active' => true]);
+            BarberService::firstOrCreate(['name' => 'Pack Corte y Ritual Completo'], ['duration_minutes' => 60, 'price' => 40.00, 'is_active' => true]);
+            $sc1 = Customer::firstOrCreate(['phone' => '622 400 810'], ['name' => 'Andreu Gelabert', 'email' => 'andreu.gelabert@ejemplo.es', 'notes' => 'Corte textura superior.']);
+            $sc2 = Customer::firstOrCreate(['phone' => '622 400 811'], ['name' => 'Lluc Canyelles', 'email' => 'lluc.canyelles@ejemplo.es', 'notes' => 'Alergia a loción mentolada.']);
+            Appointment::firstOrCreate(['barber_id' => $pau->getKey(), 'date' => $nextWorkday->format('Y-m-d'), 'start_time' => '10:30:00'], ['service_id' => $corteEditorial->getKey(), 'customer_id' => $sc1->getKey(), 'end_time' => '11:05:00', 'status' => Appointment::STATUS_CONFIRMED, 'booking_code' => 'PD-CAT001']);
+            Appointment::firstOrCreate(['barber_id' => $tomeu->getKey(), 'date' => $secondWorkday->format('Y-m-d'), 'start_time' => '17:00:00'], ['service_id' => $ritualBarba->getKey(), 'customer_id' => $sc2->getKey(), 'end_time' => '17:30:00', 'status' => Appointment::STATUS_CONFIRMED, 'booking_code' => 'PD-CAT002']);
         });
 
-        // 5. Oleada 1 — Tenant Demo Nails: Atelier Uñas Palma (Palma Centro)
-        $nailsOwner = User::updateOrCreate(
-            ['email' => 'clara@atelierunas.test'],
-            [
-                'name' => 'Clara Muntaner',
-                'password' => Hash::make('Demo2026!'),
-                'is_superadmin' => false,
-            ]
-        );
-
+        // 5. Oleada 1 — Demo Nails: Atelier Uñas Palma (+ Tesorería)
+        $nailsOwner = User::updateOrCreate(['email' => 'clara@atelierunas.test'], ['name' => 'Clara Muntaner', 'password' => Hash::make('Demo2026!'), 'is_superadmin' => false]);
         $atelierNails = Tenant::updateOrCreate(
             ['slug' => 'atelier-unas-palma'],
-            [
-                'name' => 'Atelier Uñas Palma',
-                'nif' => 'B16520111',
-                'email' => 'clara@atelierunas.test',
-                'phone' => '971 712 340',
-                'brand_color' => '#7C2D12',
-                'status' => Tenant::STATUS_ACTIVE,
-                'is_demo' => true,
-                'stripe_customer_id' => 'cus_demo_atelier_unas',
-                'subscription_status' => 'active',
-            ]
+            ['name' => 'Atelier Uñas Palma', 'nif' => 'B16520111', 'email' => 'clara@atelierunas.test', 'phone' => '971 712 340', 'brand_color' => '#7C2D12', 'status' => Tenant::STATUS_ACTIVE, 'is_demo' => true, 'stripe_customer_id' => 'cus_demo_atelier_unas', 'subscription_status' => 'active']
         );
         $atelierNails->ensureCalendarToken();
-
-        $atelierNails->users()->syncWithoutDetaching([
-            $nailsOwner->getKey() => ['role' => 'owner'],
-        ]);
-
-        TenantModule::updateOrCreate(
-            [
-                'tenant_id' => $atelierNails->getKey(),
-                'module_id' => $nailsModule->getKey(),
-            ],
-            [
-                'status' => TenantModule::STATUS_ACTIVE,
-                'activated_at' => now()->subDays(10),
-            ]
-        );
+        $atelierNails->users()->syncWithoutDetaching([$nailsOwner->getKey() => ['role' => 'owner']]);
+        TenantModule::updateOrCreate(['tenant_id' => $atelierNails->getKey(), 'module_id' => $nailsModule->getKey()], ['status' => TenantModule::STATUS_ACTIVE, 'activated_at' => now()->subDays(10)]);
+        TenantModule::updateOrCreate(['tenant_id' => $atelierNails->getKey(), 'module_id' => $tesoreriaModule->getKey()], ['status' => TenantModule::STATUS_ACTIVE, 'activated_at' => now()->subDays(10)]);
 
         TenantContext::runFor($atelierNails, function () use ($atelierNails, $nextWorkday, $secondWorkday): void {
-            Contract::updateOrCreate(
-                ['external_id' => 'ys_demo_nails_001'],
-                [
-                    'tenant_id' => $atelierNails->getKey(),
-                    'provider' => 'yousign',
-                    'status' => Contract::STATUS_SIGNED,
-                    'signed_at' => now()->subDays(10),
-                    'pdf_url' => url('/storage/contracts/ys_demo_nails_001.pdf'),
-                ]
-            );
-
-            $clara = NailSpecialist::firstOrCreate(
-                ['name' => 'Clara Muntaner'],
-                ['specialty' => 'Manicura rusa y refuerzo BIAB', 'is_active' => true]
-            );
-            $sofia = NailSpecialist::firstOrCreate(
-                ['name' => 'Sofía Riera'],
-                ['specialty' => 'Acrílico estructural y Nail Art minimalista', 'is_active' => true]
-            );
-
-            $manicura = NailService::firstOrCreate(
-                ['name' => 'Manicura Rusa Semipermanente'],
-                ['category' => NailService::CATEGORY_MANICURA, 'duration_minutes' => 60, 'price' => 34.00, 'is_active' => true]
-            );
-            $pedicura = NailService::firstOrCreate(
-                ['name' => 'Pedicura Spa Completa'],
-                ['category' => NailService::CATEGORY_PEDICURA, 'duration_minutes' => 60, 'price' => 42.00, 'is_active' => true]
-            );
-            NailService::firstOrCreate(
-                ['name' => 'Extensión Acrílico Natural'],
-                ['category' => NailService::CATEGORY_ACRILICO, 'duration_minutes' => 90, 'price' => 58.00, 'is_active' => true]
-            );
-            NailService::firstOrCreate(
-                ['name' => 'Diseño Nail Art Editorial'],
-                ['category' => NailService::CATEGORY_NAIL_ART, 'duration_minutes' => 30, 'price' => 18.00, 'is_active' => true]
-            );
-
-            $nc1 = Customer::firstOrCreate(
-                ['phone' => '633 110 401'],
-                ['name' => 'Marta Bonet', 'email' => 'marta.bonet@ejemplo.es', 'notes' => 'Alergia a acetona pura.']
-            );
-            $nc2 = Customer::firstOrCreate(
-                ['phone' => '633 110 402'],
-                ['name' => 'Aina Mascaró', 'email' => 'aina.mascaro@ejemplo.es', 'notes' => 'Prefiere tonos neutros.']
-            );
-
-            NailAppointment::firstOrCreate(
-                [
-                    'specialist_id' => $clara->getKey(),
-                    'date' => $nextWorkday->format('Y-m-d'),
-                    'start_time' => '10:00:00',
-                ],
-                [
-                    'service_id' => $manicura->getKey(),
-                    'customer_id' => $nc1->getKey(),
-                    'end_time' => '11:00:00',
-                    'status' => NailAppointment::STATUS_CONFIRMED,
-                    'notes' => 'Nota interna sensible: piel muy reactiva',
-                    'booking_code' => 'PDN-PLM001',
-                ]
-            );
-
-            NailAppointment::firstOrCreate(
-                [
-                    'specialist_id' => $sofia->getKey(),
-                    'date' => $secondWorkday->format('Y-m-d'),
-                    'start_time' => '16:00:00',
-                ],
-                [
-                    'service_id' => $pedicura->getKey(),
-                    'customer_id' => $nc2->getKey(),
-                    'end_time' => '17:00:00',
-                    'status' => NailAppointment::STATUS_CONFIRMED,
-                    'booking_code' => 'PDN-PLM002',
-                ]
-            );
+            Contract::updateOrCreate(['external_id' => 'ys_demo_nails_001'], ['tenant_id' => $atelierNails->getKey(), 'provider' => 'yousign', 'status' => Contract::STATUS_SIGNED, 'signed_at' => now()->subDays(10), 'pdf_url' => url('/storage/contracts/ys_demo_nails_001.pdf')]);
+            $clara = NailSpecialist::firstOrCreate(['name' => 'Clara Muntaner'], ['specialty' => 'Manicura rusa y refuerzo BIAB', 'is_active' => true]);
+            $sofia = NailSpecialist::firstOrCreate(['name' => 'Sofía Riera'], ['specialty' => 'Acrílico estructural y Nail Art minimalista', 'is_active' => true]);
+            $manicura = NailService::firstOrCreate(['name' => 'Manicura Rusa Semipermanente'], ['category' => NailService::CATEGORY_MANICURA, 'duration_minutes' => 60, 'price' => 34.00, 'is_active' => true]);
+            $pedicura = NailService::firstOrCreate(['name' => 'Pedicura Spa Completa'], ['category' => NailService::CATEGORY_PEDICURA, 'duration_minutes' => 60, 'price' => 42.00, 'is_active' => true]);
+            NailService::firstOrCreate(['name' => 'Extensión Acrílico Natural'], ['category' => NailService::CATEGORY_ACRILICO, 'duration_minutes' => 90, 'price' => 58.00, 'is_active' => true]);
+            NailService::firstOrCreate(['name' => 'Diseño Nail Art Editorial'], ['category' => NailService::CATEGORY_NAIL_ART, 'duration_minutes' => 30, 'price' => 18.00, 'is_active' => true]);
+            $nc1 = Customer::firstOrCreate(['phone' => '633 110 401'], ['name' => 'Marta Bonet', 'email' => 'marta.bonet@ejemplo.es', 'notes' => 'Alergia a acetona pura.']);
+            $nc2 = Customer::firstOrCreate(['phone' => '633 110 402'], ['name' => 'Aina Mascaró', 'email' => 'aina.mascaro@ejemplo.es', 'notes' => 'Prefiere tonos neutros.']);
+            NailAppointment::firstOrCreate(['specialist_id' => $clara->getKey(), 'date' => $nextWorkday->format('Y-m-d'), 'start_time' => '10:00:00'], ['service_id' => $manicura->getKey(), 'customer_id' => $nc1->getKey(), 'end_time' => '11:00:00', 'status' => NailAppointment::STATUS_CONFIRMED, 'notes' => 'Nota interna sensible: piel muy reactiva', 'booking_code' => 'PDN-PLM001']);
+            NailAppointment::firstOrCreate(['specialist_id' => $sofia->getKey(), 'date' => $secondWorkday->format('Y-m-d'), 'start_time' => '16:00:00'], ['service_id' => $pedicura->getKey(), 'customer_id' => $nc2->getKey(), 'end_time' => '17:00:00', 'status' => NailAppointment::STATUS_CONFIRMED, 'booking_code' => 'PDN-PLM002']);
+            CashflowMovement::firstOrCreate(['source_type' => 'seed_demo', 'source_id' => 101], ['type' => CashflowMovement::TYPE_INCOME, 'category' => 'Servicios', 'concept' => 'Caja semanal manicura y pedicura', 'amount' => 1420.00, 'movement_date' => now()->startOfMonth()->addDays(2)->format('Y-m-d'), 'payment_method' => CashflowMovement::METHOD_CARD]);
+            CashflowMovement::firstOrCreate(['source_type' => 'seed_demo', 'source_id' => 102], ['type' => CashflowMovement::TYPE_EXPENSE, 'category' => 'Proveedores', 'concept' => 'Reposición esmaltes y material desechable', 'amount' => 285.50, 'movement_date' => now()->startOfMonth()->addDays(3)->format('Y-m-d'), 'payment_method' => CashflowMovement::METHOD_TRANSFER]);
         });
 
-        // 6. Oleada 1 — Tenant Demo Pistas: Club Pistas Marratxí (Marratxí)
-        $pistasOwner = User::updateOrCreate(
-            ['email' => 'xisco@pistasmarratxi.test'],
-            [
-                'name' => 'Xisco Coll',
-                'password' => Hash::make('Demo2026!'),
-                'is_superadmin' => false,
-            ]
-        );
-
+        // 6. Oleada 1 — Demo Pistas: Club Pistas Marratxí (+ Tesorería)
+        $pistasOwner = User::updateOrCreate(['email' => 'xisco@pistasmarratxi.test'], ['name' => 'Xisco Coll', 'password' => Hash::make('Demo2026!'), 'is_superadmin' => false]);
         $clubPistas = Tenant::updateOrCreate(
             ['slug' => 'club-pistas-marratxi'],
-            [
-                'name' => 'Club Pistas Marratxí',
-                'nif' => 'B16520222',
-                'email' => 'xisco@pistasmarratxi.test',
-                'phone' => '971 604 880',
-                'brand_color' => '#0F3D3E',
-                'status' => Tenant::STATUS_ACTIVE,
-                'is_demo' => true,
-                'stripe_customer_id' => 'cus_demo_pistas_marratxi',
-                'subscription_status' => 'active',
-            ]
+            ['name' => 'Club Pistas Marratxí', 'nif' => 'B16520222', 'email' => 'xisco@pistasmarratxi.test', 'phone' => '971 604 880', 'brand_color' => '#0F3D3E', 'status' => Tenant::STATUS_ACTIVE, 'is_demo' => true, 'stripe_customer_id' => 'cus_demo_pistas_marratxi', 'subscription_status' => 'active']
         );
         $clubPistas->ensureCalendarToken();
-
-        $clubPistas->users()->syncWithoutDetaching([
-            $pistasOwner->getKey() => ['role' => 'owner'],
-        ]);
-
-        TenantModule::updateOrCreate(
-            [
-                'tenant_id' => $clubPistas->getKey(),
-                'module_id' => $pistasModule->getKey(),
-            ],
-            [
-                'status' => TenantModule::STATUS_ACTIVE,
-                'activated_at' => now()->subDays(9),
-            ]
-        );
+        $clubPistas->users()->syncWithoutDetaching([$pistasOwner->getKey() => ['role' => 'owner']]);
+        TenantModule::updateOrCreate(['tenant_id' => $clubPistas->getKey(), 'module_id' => $pistasModule->getKey()], ['status' => TenantModule::STATUS_ACTIVE, 'activated_at' => now()->subDays(9)]);
+        TenantModule::updateOrCreate(['tenant_id' => $clubPistas->getKey(), 'module_id' => $tesoreriaModule->getKey()], ['status' => TenantModule::STATUS_ACTIVE, 'activated_at' => now()->subDays(9)]);
 
         TenantContext::runFor($clubPistas, function () use ($clubPistas, $nextWorkday, $secondWorkday): void {
-            Contract::updateOrCreate(
-                ['external_id' => 'ys_demo_pistas_001'],
-                [
-                    'tenant_id' => $clubPistas->getKey(),
-                    'provider' => 'yousign',
-                    'status' => Contract::STATUS_SIGNED,
-                    'signed_at' => now()->subDays(9),
-                    'pdf_url' => url('/storage/contracts/ys_demo_pistas_001.pdf'),
-                ]
-            );
-
-            $padel1 = SportsCourt::firstOrCreate(
-                ['name' => 'Pista Pádel 1 Panorámica'],
-                ['sport_type' => SportsCourt::SPORT_PADEL, 'surface' => 'Césped azul WPT', 'hourly_rate' => 24.00, 'is_covered' => true, 'is_active' => true]
-            );
-            SportsCourt::firstOrCreate(
-                ['name' => 'Pista Pádel 2 Exterior'],
-                ['sport_type' => SportsCourt::SPORT_PADEL, 'surface' => 'Césped fibrilado', 'hourly_rate' => 20.00, 'is_covered' => false, 'is_active' => true]
-            );
-            $futbol7 = SportsCourt::firstOrCreate(
-                ['name' => 'Campo Fútbol 7 Norte'],
-                ['sport_type' => SportsCourt::SPORT_FUTBOL_7, 'surface' => 'Césped FIFA Pro', 'hourly_rate' => 65.00, 'is_covered' => false, 'is_active' => true]
-            );
-            SportsCourt::firstOrCreate(
-                ['name' => 'Pista Fútbol 5 Indoor'],
-                ['sport_type' => SportsCourt::SPORT_FUTBOL_5, 'surface' => 'Césped sintético', 'hourly_rate' => 48.00, 'is_covered' => true, 'is_active' => true]
-            );
-
-            $pc1 = Customer::firstOrCreate(
-                ['phone' => '644 300 710'],
-                ['name' => 'David Ramis', 'email' => 'david.ramis@ejemplo.es', 'notes' => 'Liga semanal de pádel.']
-            );
-            $pc2 = Customer::firstOrCreate(
-                ['phone' => '644 300 711'],
-                ['name' => 'Sergi Llabrés', 'email' => 'sergi.llabres@ejemplo.es', 'notes' => 'Capitán equipo jueves.']
-            );
-
-            CourtBooking::firstOrCreate(
-                [
-                    'court_id' => $padel1->getKey(),
-                    'date' => $nextWorkday->format('Y-m-d'),
-                    'start_time' => '18:00:00',
-                ],
-                [
-                    'customer_id' => $pc1->getKey(),
-                    'end_time' => '19:00:00',
-                    'total_price' => 24.00,
-                    'status' => CourtBooking::STATUS_CONFIRMED,
-                    'booking_code' => 'PDP-MRX001',
-                ]
-            );
-
-            CourtBooking::firstOrCreate(
-                [
-                    'court_id' => $futbol7->getKey(),
-                    'date' => $secondWorkday->format('Y-m-d'),
-                    'start_time' => '20:00:00',
-                ],
-                [
-                    'customer_id' => $pc2->getKey(),
-                    'end_time' => '21:00:00',
-                    'total_price' => 65.00,
-                    'status' => CourtBooking::STATUS_CONFIRMED,
-                    'booking_code' => 'PDP-MRX002',
-                ]
-            );
+            Contract::updateOrCreate(['external_id' => 'ys_demo_pistas_001'], ['tenant_id' => $clubPistas->getKey(), 'provider' => 'yousign', 'status' => Contract::STATUS_SIGNED, 'signed_at' => now()->subDays(9), 'pdf_url' => url('/storage/contracts/ys_demo_pistas_001.pdf')]);
+            $padel1 = SportsCourt::firstOrCreate(['name' => 'Pista Pádel 1 Panorámica'], ['sport_type' => SportsCourt::SPORT_PADEL, 'surface' => 'Césped azul WPT', 'hourly_rate' => 24.00, 'is_covered' => true, 'is_active' => true]);
+            SportsCourt::firstOrCreate(['name' => 'Pista Pádel 2 Exterior'], ['sport_type' => SportsCourt::SPORT_PADEL, 'surface' => 'Césped fibrilado', 'hourly_rate' => 20.00, 'is_covered' => false, 'is_active' => true]);
+            $futbol7 = SportsCourt::firstOrCreate(['name' => 'Campo Fútbol 7 Norte'], ['sport_type' => SportsCourt::SPORT_FUTBOL_7, 'surface' => 'Césped FIFA Pro', 'hourly_rate' => 65.00, 'is_covered' => false, 'is_active' => true]);
+            SportsCourt::firstOrCreate(['name' => 'Pista Fútbol 5 Indoor'], ['sport_type' => SportsCourt::SPORT_FUTBOL_5, 'surface' => 'Césped sintético', 'hourly_rate' => 48.00, 'is_covered' => true, 'is_active' => true]);
+            $pc1 = Customer::firstOrCreate(['phone' => '644 300 710'], ['name' => 'David Ramis', 'email' => 'david.ramis@ejemplo.es', 'notes' => 'Liga semanal de pádel.']);
+            $pc2 = Customer::firstOrCreate(['phone' => '644 300 711'], ['name' => 'Sergi Llabrés', 'email' => 'sergi.llabres@ejemplo.es', 'notes' => 'Capitán equipo jueves.']);
+            CourtBooking::firstOrCreate(['court_id' => $padel1->getKey(), 'date' => $nextWorkday->format('Y-m-d'), 'start_time' => '18:00:00'], ['customer_id' => $pc1->getKey(), 'end_time' => '19:00:00', 'total_price' => 24.00, 'status' => CourtBooking::STATUS_CONFIRMED, 'booking_code' => 'PDP-MRX001']);
+            CourtBooking::firstOrCreate(['court_id' => $futbol7->getKey(), 'date' => $secondWorkday->format('Y-m-d'), 'start_time' => '20:00:00'], ['customer_id' => $pc2->getKey(), 'end_time' => '21:00:00', 'total_price' => 65.00, 'status' => CourtBooking::STATUS_CONFIRMED, 'booking_code' => 'PDP-MRX002']);
+            CashflowMovement::firstOrCreate(['source_type' => 'seed_demo', 'source_id' => 201], ['type' => CashflowMovement::TYPE_INCOME, 'category' => 'Servicios', 'concept' => 'Alquiler pistas pádel y fútbol semana 1', 'amount' => 2860.00, 'movement_date' => now()->startOfMonth()->addDays(4)->format('Y-m-d'), 'payment_method' => CashflowMovement::METHOD_CARD]);
+            CashflowMovement::firstOrCreate(['source_type' => 'seed_demo', 'source_id' => 202], ['type' => CashflowMovement::TYPE_EXPENSE, 'category' => 'Suministros', 'concept' => 'Iluminación LED pistas y agua', 'amount' => 490.00, 'movement_date' => now()->startOfMonth()->addDays(5)->format('Y-m-d'), 'payment_method' => CashflowMovement::METHOD_SEPA]);
         });
 
-        // 7. Oleada 1 — Tenant Demo Restaurante: Bistró Santa Catalina (Palma - Santa Catalina)
-        $restauranteOwner = User::updateOrCreate(
-            ['email' => 'maria@bistrosantacatalina.test'],
-            [
-                'name' => 'Maria Alcover',
-                'password' => Hash::make('Demo2026!'),
-                'is_superadmin' => false,
-            ]
-        );
-
+        // 7. Oleada 1 — Demo Restaurante: Bistró Santa Catalina (+ Tesorería)
+        $restauranteOwner = User::updateOrCreate(['email' => 'maria@bistrosantacatalina.test'], ['name' => 'Maria Alcover', 'password' => Hash::make('Demo2026!'), 'is_superadmin' => false]);
         $bistro = Tenant::updateOrCreate(
             ['slug' => 'bistro-santa-catalina'],
-            [
-                'name' => 'Bistró Santa Catalina',
-                'nif' => 'B16520333',
-                'email' => 'maria@bistrosantacatalina.test',
-                'phone' => '971 289 510',
-                'brand_color' => '#292524',
-                'status' => Tenant::STATUS_ACTIVE,
-                'is_demo' => true,
-                'stripe_customer_id' => 'cus_demo_bistro_catalina',
-                'subscription_status' => 'active',
-            ]
+            ['name' => 'Bistró Santa Catalina', 'nif' => 'B16520333', 'email' => 'maria@bistrosantacatalina.test', 'phone' => '971 289 510', 'brand_color' => '#292524', 'status' => Tenant::STATUS_ACTIVE, 'is_demo' => true, 'stripe_customer_id' => 'cus_demo_bistro_catalina', 'subscription_status' => 'active']
         );
         $bistro->ensureCalendarToken();
-
-        $bistro->users()->syncWithoutDetaching([
-            $restauranteOwner->getKey() => ['role' => 'owner'],
-        ]);
-
-        TenantModule::updateOrCreate(
-            [
-                'tenant_id' => $bistro->getKey(),
-                'module_id' => $restauranteModule->getKey(),
-            ],
-            [
-                'status' => TenantModule::STATUS_ACTIVE,
-                'activated_at' => now()->subDays(7),
-            ]
-        );
+        $bistro->users()->syncWithoutDetaching([$restauranteOwner->getKey() => ['role' => 'owner']]);
+        TenantModule::updateOrCreate(['tenant_id' => $bistro->getKey(), 'module_id' => $restauranteModule->getKey()], ['status' => TenantModule::STATUS_ACTIVE, 'activated_at' => now()->subDays(7)]);
+        TenantModule::updateOrCreate(['tenant_id' => $bistro->getKey(), 'module_id' => $tesoreriaModule->getKey()], ['status' => TenantModule::STATUS_ACTIVE, 'activated_at' => now()->subDays(7)]);
 
         TenantContext::runFor($bistro, function () use ($bistro, $nextWorkday, $secondWorkday): void {
-            Contract::updateOrCreate(
-                ['external_id' => 'ys_demo_restaurante_001'],
-                [
-                    'tenant_id' => $bistro->getKey(),
-                    'provider' => 'yousign',
-                    'status' => Contract::STATUS_SIGNED,
-                    'signed_at' => now()->subDays(7),
-                    'pdf_url' => url('/storage/contracts/ys_demo_restaurante_001.pdf'),
-                ]
-            );
+            Contract::updateOrCreate(['external_id' => 'ys_demo_restaurante_001'], ['tenant_id' => $bistro->getKey(), 'provider' => 'yousign', 'status' => Contract::STATUS_SIGNED, 'signed_at' => now()->subDays(7), 'pdf_url' => url('/storage/contracts/ys_demo_restaurante_001.pdf')]);
+            $entrantes = RestaurantCategory::firstOrCreate(['name' => 'Entrantes de Mercado'], ['sort_order' => 1, 'is_active' => true]);
+            $principales = RestaurantCategory::firstOrCreate(['name' => 'Arroces y Principales'], ['sort_order' => 2, 'is_active' => true]);
+            $postres = RestaurantCategory::firstOrCreate(['name' => 'Postres de la Casa'], ['sort_order' => 3, 'is_active' => true]);
+            RestaurantDish::firstOrCreate(['name' => 'Coca de Trampó Mallorquín'], ['category_id' => $entrantes->getKey(), 'description' => 'Masa artesanal de aceite de oliva con pimiento rojo, tomate de ramallet y cebolla.', 'price' => 11.50, 'allergens' => ['gluten'], 'is_vegetarian' => true, 'is_gluten_free' => false, 'is_available' => true]);
+            RestaurantDish::firstOrCreate(['name' => 'Tartar de Tomate Ramallet y Aguacate'], ['category_id' => $entrantes->getKey(), 'description' => 'Con alcaparras de Campos, aceite de oliva virgen extra y flor de sal d\'Es Trenc.', 'price' => 13.00, 'allergens' => [], 'is_vegetarian' => true, 'is_gluten_free' => true, 'is_available' => true]);
+            RestaurantDish::firstOrCreate(['name' => 'Arroz Seco de Gamba Roja de Sóller'], ['category_id' => $principales->getKey(), 'description' => 'Elaborado con fumet de pescado de roca y alioli suave.', 'price' => 26.50, 'allergens' => ['crustaceos', 'pescado', 'huevo'], 'is_vegetarian' => false, 'is_gluten_free' => true, 'is_available' => true]);
+            RestaurantDish::firstOrCreate(['name' => 'Lubina Salvaje a la Brasa'], ['category_id' => $principales->getKey(), 'description' => 'Acompañada de verduras de temporada asadas al carbón.', 'price' => 24.00, 'allergens' => ['pescado'], 'is_vegetarian' => false, 'is_gluten_free' => true, 'is_available' => true]);
+            RestaurantDish::firstOrCreate(['name' => 'Gató de Almendra Mallorquina'], ['category_id' => $postres->getKey(), 'description' => 'Bizcocho tradicional sin harina de trigo servido con helado artesano de almendra.', 'price' => 7.50, 'allergens' => ['frutos_secos', 'huevo', 'lacteos'], 'is_vegetarian' => true, 'is_gluten_free' => true, 'is_available' => true]);
+            $mesaTerraza = RestaurantTable::firstOrCreate(['name' => 'Terraza 01'], ['capacity' => 4, 'zone' => RestaurantTable::ZONE_TERRAZA, 'is_active' => true]);
+            RestaurantTable::firstOrCreate(['name' => 'Terraza 02'], ['capacity' => 2, 'zone' => RestaurantTable::ZONE_TERRAZA, 'is_active' => true]);
+            $mesaInterior = RestaurantTable::firstOrCreate(['name' => 'Sala 01'], ['capacity' => 6, 'zone' => RestaurantTable::ZONE_INTERIOR, 'is_active' => true]);
+            RestaurantTable::firstOrCreate(['name' => 'Sala 02'], ['capacity' => 4, 'zone' => RestaurantTable::ZONE_INTERIOR, 'is_active' => true]);
+            $rc1 = Customer::firstOrCreate(['phone' => '655 820 190'], ['name' => 'Elena Vidal', 'email' => 'elena.vidal@ejemplo.es', 'notes' => 'Celíaca en la mesa.']);
+            $rc2 = Customer::firstOrCreate(['phone' => '655 820 191'], ['name' => 'Jordi Seguí', 'email' => 'jordi.segui@ejemplo.es', 'notes' => 'Aniversario.']);
+            RestaurantReservation::firstOrCreate(['table_id' => $mesaTerraza->getKey(), 'date' => $nextWorkday->format('Y-m-d'), 'time_slot' => '20:30:00'], ['customer_id' => $rc1->getKey(), 'party_size' => 4, 'zone_preference' => RestaurantReservation::ZONE_TERRAZA, 'status' => RestaurantReservation::STATUS_CONFIRMED, 'notes' => 'Nota sensible: intolerancia severa al gluten', 'booking_code' => 'PDR-CAT001']);
+            RestaurantReservation::firstOrCreate(['table_id' => $mesaInterior->getKey(), 'date' => $secondWorkday->format('Y-m-d'), 'time_slot' => '14:00:00'], ['customer_id' => $rc2->getKey(), 'party_size' => 5, 'zone_preference' => RestaurantReservation::ZONE_INTERIOR, 'status' => RestaurantReservation::STATUS_CONFIRMED, 'booking_code' => 'PDR-CAT002']);
+            CashflowMovement::firstOrCreate(['source_type' => 'seed_demo', 'source_id' => 301], ['type' => CashflowMovement::TYPE_INCOME, 'category' => 'Servicios', 'concept' => 'Caja servicio sala y terraza fin de semana', 'amount' => 4120.00, 'movement_date' => now()->startOfMonth()->addDays(4)->format('Y-m-d'), 'payment_method' => CashflowMovement::METHOD_CARD]);
+            CashflowMovement::firstOrCreate(['source_type' => 'seed_demo', 'source_id' => 302], ['type' => CashflowMovement::TYPE_EXPENSE, 'category' => 'Proveedores', 'concept' => 'Compra Mercapalma pescado y verdura', 'amount' => 1180.00, 'movement_date' => now()->startOfMonth()->addDays(5)->format('Y-m-d'), 'payment_method' => CashflowMovement::METHOD_TRANSFER]);
+        });
 
-            $entrantes = RestaurantCategory::firstOrCreate(
-                ['name' => 'Entrantes de Mercado'],
-                ['sort_order' => 1, 'is_active' => true]
-            );
-            $principales = RestaurantCategory::firstOrCreate(
-                ['name' => 'Arroces y Principales'],
-                ['sort_order' => 2, 'is_active' => true]
-            );
-            $postres = RestaurantCategory::firstOrCreate(
-                ['name' => 'Postres de la Casa'],
-                ['sort_order' => 3, 'is_active' => true]
-            );
+        // 8. Oleada 2 — Demo Latinos: Colmado Latino Palma (+ Tesorería)
+        $latinosOwner = User::updateOrCreate(['email' => 'mateo@colmadolatino.test'], ['name' => 'Mateo Ramírez', 'password' => Hash::make('Demo2026!'), 'is_superadmin' => false]);
+        $colmado = Tenant::updateOrCreate(
+            ['slug' => 'colmado-latino-palma'],
+            ['name' => 'Colmado Latino Palma', 'nif' => 'B16530111', 'email' => 'mateo@colmadolatino.test', 'phone' => '971 245 610', 'brand_color' => '#9A3412', 'status' => Tenant::STATUS_ACTIVE, 'is_demo' => true, 'stripe_customer_id' => 'cus_demo_colmado_latino', 'subscription_status' => 'active']
+        );
+        $colmado->ensureCalendarToken();
+        $colmado->users()->syncWithoutDetaching([$latinosOwner->getKey() => ['role' => 'owner']]);
+        TenantModule::updateOrCreate(['tenant_id' => $colmado->getKey(), 'module_id' => $latinosModule->getKey()], ['status' => TenantModule::STATUS_ACTIVE, 'activated_at' => now()->subDays(6)]);
+        TenantModule::updateOrCreate(['tenant_id' => $colmado->getKey(), 'module_id' => $tesoreriaModule->getKey()], ['status' => TenantModule::STATUS_ACTIVE, 'activated_at' => now()->subDays(6)]);
 
-            RestaurantDish::firstOrCreate(
-                ['name' => 'Coca de Trampó Mallorquín'],
-                [
-                    'category_id' => $entrantes->getKey(),
-                    'description' => 'Masa artesanal de aceite de oliva con pimiento rojo, tomate de ramallet y cebolla.',
-                    'price' => 11.50,
-                    'allergens' => ['gluten'],
-                    'is_vegetarian' => true,
-                    'is_gluten_free' => false,
-                    'is_available' => true,
-                ]
-            );
-            RestaurantDish::firstOrCreate(
-                ['name' => 'Tartar de Tomate Ramallet y Aguacate'],
-                [
-                    'category_id' => $entrantes->getKey(),
-                    'description' => 'Con alcaparras de Campos, aceite de oliva virgen extra y flor de sal d\'Es Trenc.',
-                    'price' => 13.00,
-                    'allergens' => [],
-                    'is_vegetarian' => true,
-                    'is_gluten_free' => true,
-                    'is_available' => true,
-                ]
-            );
-            RestaurantDish::firstOrCreate(
-                ['name' => 'Arroz Seco de Gamba Roja de Sóller'],
-                [
-                    'category_id' => $principales->getKey(),
-                    'description' => 'Elaborado con fumet de pescado de roca y alioli suave.',
-                    'price' => 26.50,
-                    'allergens' => ['crustaceos', 'pescado', 'huevo'],
-                    'is_vegetarian' => false,
-                    'is_gluten_free' => true,
-                    'is_available' => true,
-                ]
-            );
-            RestaurantDish::firstOrCreate(
-                ['name' => 'Lubina Salvaje a la Brasa'],
-                [
-                    'category_id' => $principales->getKey(),
-                    'description' => 'Acompañada de verduras de temporada asadas al carbón.',
-                    'price' => 24.00,
-                    'allergens' => ['pescado'],
-                    'is_vegetarian' => false,
-                    'is_gluten_free' => true,
-                    'is_available' => true,
-                ]
-            );
-            RestaurantDish::firstOrCreate(
-                ['name' => 'Gató de Almendra Mallorquina'],
-                [
-                    'category_id' => $postres->getKey(),
-                    'description' => 'Bizcocho tradicional sin harina de trigo servido con helado artesano de almendra.',
-                    'price' => 7.50,
-                    'allergens' => ['frutos_secos', 'huevo', 'lacteos'],
-                    'is_vegetarian' => true,
-                    'is_gluten_free' => true,
-                    'is_available' => true,
-                ]
-            );
+        TenantContext::runFor($colmado, function () use ($colmado): void {
+            Contract::updateOrCreate(['external_id' => 'ys_demo_latinos_001'], ['tenant_id' => $colmado->getKey(), 'provider' => 'yousign', 'status' => Contract::STATUS_SIGNED, 'signed_at' => now()->subDays(6), 'pdf_url' => url('/storage/contracts/ys_demo_latinos_001.pdf')]);
+            $harinas = CatalogCategory::firstOrCreate(['module_key' => Module::KEY_LATINOS, 'name' => 'Harinas y Despensa'], ['sort_order' => 1, 'is_active' => true]);
+            $bebidas = CatalogCategory::firstOrCreate(['module_key' => Module::KEY_LATINOS, 'name' => 'Bebidas y Café'], ['sort_order' => 2, 'is_active' => true]);
+            $frescos = CatalogCategory::firstOrCreate(['module_key' => Module::KEY_LATINOS, 'name' => 'Quesos y Congelados'], ['sort_order' => 3, 'is_active' => true]);
 
-            $mesaTerraza = RestaurantTable::firstOrCreate(
-                ['name' => 'Terraza 01'],
-                ['capacity' => 4, 'zone' => RestaurantTable::ZONE_TERRAZA, 'is_active' => true]
-            );
-            RestaurantTable::firstOrCreate(
-                ['name' => 'Terraza 02'],
-                ['capacity' => 2, 'zone' => RestaurantTable::ZONE_TERRAZA, 'is_active' => true]
-            );
-            $mesaInterior = RestaurantTable::firstOrCreate(
-                ['name' => 'Sala 01'],
-                ['capacity' => 6, 'zone' => RestaurantTable::ZONE_INTERIOR, 'is_active' => true]
-            );
-            RestaurantTable::firstOrCreate(
-                ['name' => 'Sala 02'],
-                ['capacity' => 4, 'zone' => RestaurantTable::ZONE_INTERIOR, 'is_active' => true]
-            );
+            $harinaPan = CatalogProduct::firstOrCreate(['sku' => 'LAT-HPAN-1K'], ['module_key' => Module::KEY_LATINOS, 'category_id' => $harinas->getKey(), 'name' => 'Harina de Maíz Precocida Blanca', 'description' => 'Ideal para arepas, empanadas y hallacas.', 'unit_label' => 'Paquete 1 kg', 'price' => 3.40, 'promo_price' => 2.95, 'is_weekly_offer' => true, 'stock_qty' => 65, 'is_active' => true]);
+            $cafe = CatalogProduct::firstOrCreate(['sku' => 'LAT-CAF-500'], ['module_key' => Module::KEY_LATINOS, 'category_id' => $bebidas->getKey(), 'name' => 'Café Colombiano Tueste Medio', 'description' => 'Molido tradicional 100% arábica de origen.', 'unit_label' => 'Paquete 500 g', 'price' => 8.90, 'promo_price' => null, 'is_weekly_offer' => false, 'stock_qty' => 40, 'is_active' => true]);
+            $queso = CatalogProduct::firstOrCreate(['sku' => 'LAT-QCO-400'], ['module_key' => Module::KEY_LATINOS, 'category_id' => $frescos->getKey(), 'name' => 'Queso Costeño Fresco', 'description' => 'Elaboración artesanal en bloque para rallar o freír.', 'unit_label' => 'Pieza 400 g', 'price' => 6.20, 'promo_price' => 5.50, 'is_weekly_offer' => true, 'stock_qty' => 28, 'is_active' => true]);
+            CatalogProduct::firstOrCreate(['sku' => 'LAT-PAN-500'], ['module_key' => Module::KEY_LATINOS, 'category_id' => $harinas->getKey(), 'name' => 'Panela Granulada Artesanal', 'description' => 'Azúcar de caña sin refinar.', 'unit_label' => 'Bolsa 500 g', 'price' => 3.10, 'promo_price' => null, 'is_weekly_offer' => false, 'stock_qty' => 45, 'is_active' => true]);
 
-            $rc1 = Customer::firstOrCreate(
-                ['phone' => '655 820 190'],
-                ['name' => 'Elena Vidal', 'email' => 'elena.vidal@ejemplo.es', 'notes' => 'Celíaca en la mesa.']
-            );
-            $rc2 = Customer::firstOrCreate(
-                ['phone' => '655 820 191'],
-                ['name' => 'Jordi Seguí', 'email' => 'jordi.segui@ejemplo.es', 'notes' => 'Aniversario.']
-            );
+            $cust = Customer::firstOrCreate(['phone' => '661 440 201'], ['name' => 'Camila Torres', 'email' => 'camila.torres@ejemplo.es']);
+            $order = CatalogOrder::firstOrCreate(['order_code' => 'PDL-PLM001'], ['module_key' => Module::KEY_LATINOS, 'customer_id' => $cust->getKey(), 'delivery_zone' => 'Palma · Pere Garau', 'delivery_slot' => 'Tarde (16:30 - 20:30)', 'subtotal' => 17.35, 'total' => 17.35, 'status' => CatalogOrder::STATUS_CONFIRMED]);
+            CatalogOrderItem::firstOrCreate(['order_id' => $order->getKey(), 'product_id' => $harinaPan->getKey()], ['product_name' => $harinaPan->name, 'quantity' => 2, 'unit_price' => 2.95, 'line_total' => 5.90]);
+            CatalogOrderItem::firstOrCreate(['order_id' => $order->getKey(), 'product_id' => $cafe->getKey()], ['product_name' => $cafe->name, 'quantity' => 1, 'unit_price' => 8.90, 'line_total' => 8.90]);
+            CatalogOrderItem::firstOrCreate(['order_id' => $order->getKey(), 'product_id' => $queso->getKey()], ['product_name' => $queso->name, 'quantity' => 1, 'unit_price' => 5.50, 'line_total' => 5.50]);
 
-            RestaurantReservation::firstOrCreate(
-                [
-                    'table_id' => $mesaTerraza->getKey(),
-                    'date' => $nextWorkday->format('Y-m-d'),
-                    'time_slot' => '20:30:00',
-                ],
-                [
-                    'customer_id' => $rc1->getKey(),
-                    'party_size' => 4,
-                    'zone_preference' => RestaurantReservation::ZONE_TERRAZA,
-                    'status' => RestaurantReservation::STATUS_CONFIRMED,
-                    'notes' => 'Nota sensible: intolerancia severa al gluten',
-                    'booking_code' => 'PDR-CAT001',
-                ]
-            );
+            CashflowMovement::firstOrCreate(['source_type' => 'seed_demo', 'source_id' => 401], ['type' => CashflowMovement::TYPE_INCOME, 'category' => 'Pedidos', 'concept' => 'Ventas mostrador y reparto Pere Garau', 'amount' => 1950.00, 'movement_date' => now()->startOfMonth()->addDays(2)->format('Y-m-d'), 'payment_method' => CashflowMovement::METHOD_CASH]);
+            CashflowMovement::firstOrCreate(['source_type' => 'seed_demo', 'source_id' => 402], ['type' => CashflowMovement::TYPE_EXPENSE, 'category' => 'Proveedores', 'concept' => 'Importador alimentación latina', 'amount' => 840.25, 'movement_date' => now()->startOfMonth()->addDays(3)->format('Y-m-d'), 'payment_method' => CashflowMovement::METHOD_TRANSFER]);
+        });
 
-            RestaurantReservation::firstOrCreate(
-                [
-                    'table_id' => $mesaInterior->getKey(),
-                    'date' => $secondWorkday->format('Y-m-d'),
-                    'time_slot' => '14:00:00',
-                ],
-                [
-                    'customer_id' => $rc2->getKey(),
-                    'party_size' => 5,
-                    'zone_preference' => RestaurantReservation::ZONE_INTERIOR,
-                    'status' => RestaurantReservation::STATUS_CONFIRMED,
-                    'booking_code' => 'PDR-CAT002',
-                ]
-            );
+        // 9. Oleada 2 — Demo Distribuidora: Distribuciones Baleares 24h (+ Tesorería)
+        $distOwner = User::updateOrCreate(['email' => 'rafa@distbaleares.test'], ['name' => 'Rafa Obrador', 'password' => Hash::make('Demo2026!'), 'is_superadmin' => false]);
+        $dist = Tenant::updateOrCreate(
+            ['slug' => 'distribuciones-baleares'],
+            ['name' => 'Distribuciones Baleares 24h', 'nif' => 'B16530222', 'email' => 'rafa@distbaleares.test', 'phone' => '971 431 900', 'brand_color' => '#1E3A5F', 'status' => Tenant::STATUS_ACTIVE, 'is_demo' => true, 'stripe_customer_id' => 'cus_demo_dist_baleares', 'subscription_status' => 'active']
+        );
+        $dist->ensureCalendarToken();
+        $dist->users()->syncWithoutDetaching([$distOwner->getKey() => ['role' => 'owner']]);
+        TenantModule::updateOrCreate(['tenant_id' => $dist->getKey(), 'module_id' => $distribuidoraModule->getKey()], ['status' => TenantModule::STATUS_ACTIVE, 'activated_at' => now()->subDays(5)]);
+        TenantModule::updateOrCreate(['tenant_id' => $dist->getKey(), 'module_id' => $tesoreriaModule->getKey()], ['status' => TenantModule::STATUS_ACTIVE, 'activated_at' => now()->subDays(5)]);
+
+        TenantContext::runFor($dist, function () use ($dist): void {
+            Contract::updateOrCreate(['external_id' => 'ys_demo_dist_001'], ['tenant_id' => $dist->getKey(), 'provider' => 'yousign', 'status' => Contract::STATUS_SIGNED, 'signed_at' => now()->subDays(5), 'pdf_url' => url('/storage/contracts/ys_demo_dist_001.pdf')]);
+            $bebidasHost = CatalogCategory::firstOrCreate(['module_key' => Module::KEY_DISTRIBUIDORA, 'name' => 'Bebidas Hostelería'], ['sort_order' => 1, 'is_active' => true]);
+            $aceites = CatalogCategory::firstOrCreate(['module_key' => Module::KEY_DISTRIBUIDORA, 'name' => 'Aceites y Conservas'], ['sort_order' => 2, 'is_active' => true]);
+
+            $agua = CatalogProduct::firstOrCreate(['sku' => 'DIS-AGU-24'], ['module_key' => Module::KEY_DISTRIBUIDORA, 'category_id' => $bebidasHost->getKey(), 'name' => 'Agua Mineral Vidrio 500ml', 'description' => 'Formato retornable para restauración y hoteles.', 'unit_label' => 'Caja 24 uds', 'price' => 16.80, 'promo_price' => 14.90, 'is_weekly_offer' => true, 'stock_qty' => 120, 'is_active' => true]);
+            $aove = CatalogProduct::firstOrCreate(['sku' => 'DIS-AOVE-5L'], ['module_key' => Module::KEY_DISTRIBUIDORA, 'category_id' => $aceites->getKey(), 'name' => 'Aceite Oliva Virgen Extra Mallorca', 'description' => 'Garrafa profesional cocina fría y acabados.', 'unit_label' => 'Garrafa 5 L', 'price' => 46.00, 'promo_price' => 41.50, 'is_weekly_offer' => true, 'stock_qty' => 35, 'is_active' => true]);
+            CatalogProduct::firstOrCreate(['sku' => 'DIS-TON-24'], ['module_key' => Module::KEY_DISTRIBUIDORA, 'category_id' => $bebidasHost->getKey(), 'name' => 'Tónica Premium Mixer 200ml', 'description' => 'Pack profesional de barra.', 'unit_label' => 'Caja 24 uds', 'price' => 22.40, 'promo_price' => null, 'is_weekly_offer' => false, 'stock_qty' => 54, 'is_active' => true]);
+
+            $cust = Customer::firstOrCreate(['phone' => '670 800 310'], ['name' => 'Hotel Boutique Es Born', 'email' => 'compras@esborn.test']);
+            $order = CatalogOrder::firstOrCreate(['order_code' => 'PDD-MRX001'], ['module_key' => Module::KEY_DISTRIBUIDORA, 'customer_id' => $cust->getKey(), 'delivery_zone' => 'Palma · Casco Antiguo', 'delivery_slot' => 'Reparto 24h · Mañana (08:30 - 13:30)', 'subtotal' => 157.50, 'total' => 157.50, 'status' => CatalogOrder::STATUS_PREPARING]);
+            CatalogOrderItem::firstOrCreate(['order_id' => $order->getKey(), 'product_id' => $agua->getKey()], ['product_name' => $agua->name, 'quantity' => 5, 'unit_price' => 14.90, 'line_total' => 74.50]);
+            CatalogOrderItem::firstOrCreate(['order_id' => $order->getKey(), 'product_id' => $aove->getKey()], ['product_name' => $aove->name, 'quantity' => 2, 'unit_price' => 41.50, 'line_total' => 83.00]);
+
+            CashflowMovement::firstOrCreate(['source_type' => 'seed_demo', 'source_id' => 501], ['type' => CashflowMovement::TYPE_INCOME, 'category' => 'Pedidos', 'concept' => 'Facturación reparto Horeca Palma', 'amount' => 6420.00, 'movement_date' => now()->startOfMonth()->addDays(3)->format('Y-m-d'), 'payment_method' => CashflowMovement::METHOD_TRANSFER]);
+            CashflowMovement::firstOrCreate(['source_type' => 'seed_demo', 'source_id' => 502], ['type' => CashflowMovement::TYPE_EXPENSE, 'category' => 'Alquiler', 'concept' => 'Nave logística Polígono Son Castelló', 'amount' => 1850.00, 'movement_date' => now()->startOfMonth()->addDays(1)->format('Y-m-d'), 'payment_method' => CashflowMovement::METHOD_SEPA]);
+        });
+
+        // 10. Oleada 2 — Demo Reformas: Reformas Serra Mallorca (+ Tesorería)
+        $refOwner = User::updateOrCreate(['email' => 'toni@reformasserra.test'], ['name' => 'Toni Serra', 'password' => Hash::make('Demo2026!'), 'is_superadmin' => false]);
+        $reformas = Tenant::updateOrCreate(
+            ['slug' => 'reformas-serra-mallorca'],
+            ['name' => 'Reformas Serra Mallorca', 'nif' => 'B16530333', 'email' => 'toni@reformasserra.test', 'phone' => '971 502 180', 'brand_color' => '#3F3F46', 'status' => Tenant::STATUS_ACTIVE, 'is_demo' => true, 'stripe_customer_id' => 'cus_demo_reformas_serra', 'subscription_status' => 'active']
+        );
+        $reformas->ensureCalendarToken();
+        $reformas->users()->syncWithoutDetaching([$refOwner->getKey() => ['role' => 'owner']]);
+        TenantModule::updateOrCreate(['tenant_id' => $reformas->getKey(), 'module_id' => $reformasModule->getKey()], ['status' => TenantModule::STATUS_ACTIVE, 'activated_at' => now()->subDays(4)]);
+        TenantModule::updateOrCreate(['tenant_id' => $reformas->getKey(), 'module_id' => $tesoreriaModule->getKey()], ['status' => TenantModule::STATUS_ACTIVE, 'activated_at' => now()->subDays(4)]);
+
+        TenantContext::runFor($reformas, function () use ($reformas): void {
+            Contract::updateOrCreate(['external_id' => 'ys_demo_reformas_001'], ['tenant_id' => $reformas->getKey(), 'provider' => 'yousign', 'status' => Contract::STATUS_SIGNED, 'signed_at' => now()->subDays(4), 'pdf_url' => url('/storage/contracts/ys_demo_reformas_001.pdf')]);
+            ServicePackage::firstOrCreate(['module_key' => Module::KEY_REFORMAS, 'name' => 'Reforma Integral de Cocina'], ['unit_type' => ServicePackage::UNIT_M2, 'base_price' => 680.00, 'description' => 'Demolición, fontanería, electricidad, alicatado y mobiliario a medida.', 'is_active' => true]);
+            ServicePackage::firstOrCreate(['module_key' => Module::KEY_REFORMAS, 'name' => 'Pavimento Continuo Microcemento'], ['unit_type' => ServicePackage::UNIT_M2, 'base_price' => 95.00, 'description' => 'Preparación de soporte, malla, 4 capas y sellado mate antideslizante.', 'is_active' => true]);
+            ServicePackage::firstOrCreate(['module_key' => Module::KEY_REFORMAS, 'name' => 'Reforma Completa de Baño'], ['unit_type' => ServicePackage::UNIT_PROYECTO, 'base_price' => 4800.00, 'description' => 'Plato de ducha de obra, grifería empotrada y saneamiento completo.', 'is_active' => true]);
+
+            PortfolioProject::firstOrCreate(['module_key' => Module::KEY_REFORMAS, 'title' => 'Cocina Abierta y Microcemento en Santa Catalina'], ['location' => 'Palma · Santa Catalina', 'summary' => 'Reforma completa de vivienda de 85 m² conservando vigas de madera originales y pavimento continuo piedra.', 'completion_days' => 28, 'is_featured' => true]);
+            PortfolioProject::firstOrCreate(['module_key' => Module::KEY_REFORMAS, 'title' => 'Baño Suite Piedra de Binissalem'], ['location' => 'Calvià · Portals Nous', 'summary' => 'Renovación integral de dos baños con ducha a ras de suelo y carpintería en roble natural.', 'completion_days' => 14, 'is_featured' => true]);
+
+            $cust = Customer::firstOrCreate(['phone' => '681 220 901'], ['name' => 'Miquel Obrador', 'email' => 'miquel.obrador@ejemplo.es']);
+            QuoteRequest::firstOrCreate(['quote_code' => 'PDRF-PLM001'], ['module_key' => Module::KEY_REFORMAS, 'customer_id' => $cust->getKey(), 'service_type' => 'Pavimento Continuo Microcemento', 'estimated_area_or_hours' => 65, 'location_zone' => 'Palma · Son Espanyolet', 'estimated_budget' => 6175.00, 'status' => QuoteRequest::STATUS_QUOTED, 'details' => 'Salón, pasillo y cocina en planta baja.']);
+
+            CashflowMovement::firstOrCreate(['source_type' => 'seed_demo', 'source_id' => 601], ['type' => CashflowMovement::TYPE_INCOME, 'category' => 'Servicios', 'concept' => 'Certificación obra cocina Santa Catalina', 'amount' => 8500.00, 'movement_date' => now()->startOfMonth()->addDays(4)->format('Y-m-d'), 'payment_method' => CashflowMovement::METHOD_TRANSFER]);
+            CashflowMovement::firstOrCreate(['source_type' => 'seed_demo', 'source_id' => 602], ['type' => CashflowMovement::TYPE_EXPENSE, 'category' => 'Proveedores', 'concept' => 'Materiales porcelánico y morteros', 'amount' => 2640.00, 'movement_date' => now()->startOfMonth()->addDays(5)->format('Y-m-d'), 'payment_method' => CashflowMovement::METHOD_TRANSFER]);
+        });
+
+        // 11. Oleada 2 — Demo Limpieza: Brisa Limpieza Balear (+ Tesorería)
+        $limpOwner = User::updateOrCreate(['email' => 'laura@brisalimpieza.test'], ['name' => 'Laura Fiol', 'password' => Hash::make('Demo2026!'), 'is_superadmin' => false]);
+        $limpieza = Tenant::updateOrCreate(
+            ['slug' => 'brisa-limpieza-balear'],
+            ['name' => 'Brisa Limpieza Balear', 'nif' => 'B16530444', 'email' => 'laura@brisalimpieza.test', 'phone' => '971 390 770', 'brand_color' => '#1B4332', 'status' => Tenant::STATUS_ACTIVE, 'is_demo' => true, 'stripe_customer_id' => 'cus_demo_brisa_limpieza', 'subscription_status' => 'active']
+        );
+        $limpieza->ensureCalendarToken();
+        $limpieza->users()->syncWithoutDetaching([$limpOwner->getKey() => ['role' => 'owner']]);
+        TenantModule::updateOrCreate(['tenant_id' => $limpieza->getKey(), 'module_id' => $limpiezaModule->getKey()], ['status' => TenantModule::STATUS_ACTIVE, 'activated_at' => now()->subDays(3)]);
+        TenantModule::updateOrCreate(['tenant_id' => $limpieza->getKey(), 'module_id' => $tesoreriaModule->getKey()], ['status' => TenantModule::STATUS_ACTIVE, 'activated_at' => now()->subDays(3)]);
+
+        TenantContext::runFor($limpieza, function () use ($limpieza): void {
+            Contract::updateOrCreate(['external_id' => 'ys_demo_limpieza_001'], ['tenant_id' => $limpieza->getKey(), 'provider' => 'yousign', 'status' => Contract::STATUS_SIGNED, 'signed_at' => now()->subDays(3), 'pdf_url' => url('/storage/contracts/ys_demo_limpieza_001.pdf')]);
+            ServicePackage::firstOrCreate(['module_key' => Module::KEY_LIMPIEZA, 'name' => 'Limpieza de Hogar por Horas'], ['unit_type' => ServicePackage::UNIT_HORA, 'base_price' => 22.00, 'description' => 'Personal asegurado y productos ecológicos incluidos (mín. 3 horas).', 'is_active' => true]);
+            ServicePackage::firstOrCreate(['module_key' => Module::KEY_LIMPIEZA, 'name' => 'Limpieza Fin de Obra'], ['unit_type' => ServicePackage::UNIT_VIVIENDA, 'base_price' => 290.00, 'description' => 'Retirada de polvo fino, cristales, carriles y desinfección completa.', 'is_active' => true]);
+            ServicePackage::firstOrCreate(['module_key' => Module::KEY_LIMPIEZA, 'name' => 'Check-out Alquiler Turístico'], ['unit_type' => ServicePackage::UNIT_VIVIENDA, 'base_price' => 115.00, 'description' => 'Puesta a punto entre huéspedes, cambio de lencería y revisión de inventario.', 'is_active' => true]);
+
+            PortfolioProject::firstOrCreate(['module_key' => Module::KEY_LIMPIEZA, 'title' => 'Puesta a Punto Fin de Obra Villa 220 m²'], ['location' => 'Sóller · Puerto de Sóller', 'summary' => 'Equipo de 3 operarias en jornada intensiva con maquinaria de aspiración industrial y cristales.', 'completion_days' => 1, 'is_featured' => true]);
+
+            $cust = Customer::firstOrCreate(['phone' => '690 310 550'], ['name' => 'Isabel Morey', 'email' => 'isabel.morey@ejemplo.es']);
+            QuoteRequest::firstOrCreate(['quote_code' => 'PDLM-SLR001'], ['module_key' => Module::KEY_LIMPIEZA, 'customer_id' => $cust->getKey(), 'service_type' => 'Check-out Alquiler Turístico', 'estimated_area_or_hours' => 1, 'location_zone' => 'Deià / Sóller', 'estimated_budget' => 115.00, 'status' => QuoteRequest::STATUS_NEW, 'details' => 'Vivienda vacacional de 3 dormitorios, entrada cada sábado.']);
+
+            CashflowMovement::firstOrCreate(['source_type' => 'seed_demo', 'source_id' => 701], ['type' => CashflowMovement::TYPE_INCOME, 'category' => 'Servicios', 'concept' => 'Servicios semanales villas turísticas', 'amount' => 1680.00, 'movement_date' => now()->startOfMonth()->addDays(2)->format('Y-m-d'), 'payment_method' => CashflowMovement::METHOD_TRANSFER]);
+            CashflowMovement::firstOrCreate(['source_type' => 'seed_demo', 'source_id' => 702], ['type' => CashflowMovement::TYPE_EXPENSE, 'category' => 'Suministros', 'concept' => 'Productos ecológicos y lavandería', 'amount' => 215.40, 'movement_date' => now()->startOfMonth()->addDays(4)->format('Y-m-d'), 'payment_method' => CashflowMovement::METHOD_CARD]);
         });
     }
 
