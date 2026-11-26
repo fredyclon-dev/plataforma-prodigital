@@ -51,7 +51,7 @@
                             name="module_key"
                             value="{{ $module->key }}"
                             class="peer sr-only"
-                            {{ old('module_key', $modules->first()?->key) === $module->key ? 'checked' : '' }}
+                            {{ old('module_key', $selectedModuleKey ?? $modules->first()?->key) === $module->key ? 'checked' : '' }}
                         >
                         <div class="p-4 rounded-md border border-[#E5E5E0] peer-checked:border-[#121212] peer-checked:bg-[#F8F7F4] transition-colors duration-150">
                             <div class="flex items-baseline justify-between gap-2">

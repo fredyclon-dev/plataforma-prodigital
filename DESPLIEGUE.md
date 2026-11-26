@@ -1,6 +1,6 @@
-# Guía de Despliegue y Operación — Plataforma SaaS ProDigital (Fase 1 + Fase 2 Oleadas 1 y 2)
+# Guía de Despliegue y Operación — Plataforma SaaS ProDigital (Fase 1 + Fase 2 Completa: Oleadas 1, 2 y 3)
 
-Este documento recoge los comandos de instalación local (Laragon), las credenciales de prueba y demos de todos los sectores activos (`barberia`, `nails`, `pistas`, `restaurante`, `latinos`, `distribuidora`, `reformas`, `limpieza` + módulo transversal `tesoreria`), las rutas de sincronización iCalendar (`.ics`) y el checklist técnico para desplegar en **Hostinger Unlimited (`app.prodigitalmallorca.com`)** vía Git + SSH.
+Este documento recoge los comandos de instalación local (Laragon), las credenciales de acceso para SuperAdmin, Equipo Comercial (`/ventas`), negocios piloto y los **8 entornos demo en Mallorca (`is_demo = true`)**, además del checklist de despliegue en **Hostinger Unlimited (`app.prodigitalmallorca.com`)** vía Git + SSH.
 
 ---
 
@@ -8,74 +8,63 @@ Este documento recoge los comandos de instalación local (Laragon), las credenci
 
 - **PHP:** 8.2 o 8.3 con extensiones `bcmath`, `ctype`, `curl`, `dom`, `fileinfo`, `gd`, `intl`, `mbstring`, `openssl`, `pdo_mysql`, `tokenizer`, `xml`, `zip`.
 - **Base de datos:** MySQL 8.0+ (`utf8mb4`).
-- **Node.js (compilación de assets):** Node 20+ y npm (para compilar Tailwind CSS + Alpine.js con Vite).
-- **Document Root del dominio:** debe apuntar obligatoriamente a `/public` (nunca a la raíz del proyecto).
+- **Node.js (compilación de assets):** Node 20+ y npm (Vite + Tailwind CSS + Alpine.js).
+- **Document Root del dominio:** debe apuntar obligatoriamente a `/public`.
 
 ---
 
 ## 2. Arranque en Local (Laragon)
 
-1. Crear la base de datos `plataforma_prodigital` en MySQL:
-
 ```sql
 CREATE DATABASE IF NOT EXISTS plataforma_prodigital CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
-
-2. Ejecutar migraciones, seeder, enlace de almacenamiento y compilación de assets:
 
 ```bash
 php artisan migrate:fresh --seed
 php artisan storage:link
 npm run build
-```
-
-3. Ejecutar la suite completa de pruebas automatizadas (Fase 1 + Oleada 1 + Oleada 2 + Tesorería + Calendario `.ics`):
-
-```bash
 php artisan test
 ```
 
 ---
 
-## 3. Credenciales de Prueba, Demos y URLs Locales
+## 3. Credenciales y URLs Locales
 
-### Núcleo y Fase 1 (Barbería)
+### Accesos de Plataforma y Equipo Comercial
 
-| Rol / Entorno | Panel / Endpoint | Web Pública | Usuario (Email) | Contraseña |
+| Rol / Entorno | Ruta | Usuario (Email) | Contraseña | Permisos |
 | :--- | :--- | :--- | :--- | :--- |
-| **SuperAdmin ProDigital** | `/admin` | — | `admin@prodigitalmallorca.com` | `ProDigital2026!` |
+| **SuperAdmin ProDigital** | `/admin` y `/ventas` | `admin@prodigitalmallorca.com` | `ProDigital2026!` | Control total de Tenants, Módulos, Contratos y Catálogo Comercial |
+| **Equipo Comercial (Ventas)** | `/ventas` (`/ventas/login`) | `comercial@prodigitalmallorca.com` | `Ventas2026!` | Solo Catálogo Revista y demos (`is_demo = true`); `403` en `/admin` y tenants reales |
+| **Onboarding Autoservicio** | `/registro` (`/registro?module={key}`) | Alta nueva | — | Preselecciona modalidad vía `?module=`, firma Yousign Sandbox y Stripe Checkout Sandbox |
+| **Webhook Stripe** | `POST /api/webhooks/stripe` | Firma `Stripe-Signature` | — | Valida HMAC-SHA256 con `STRIPE_WEBHOOK_SECRET` |
+
+### Negocios Piloto (Tenants Reales de Prueba, `is_demo = false`)
+
+| Negocio | Panel `/app` | Web Pública | Usuario (Email) | Contraseña |
+| :--- | :--- | :--- | :--- | :--- |
 | **Barbería Tramuntana** | `/app/barberia-tramuntana` | `/b/barberia-tramuntana` | `marc@tramuntana.test` | `Barberia2026!` |
 | **Salón Santa Catalina** | `/app/salon-santa-catalina` | `/b/salon-santa-catalina` | `pau@santacatalina.test` | `Barberia2026!` |
-| **Onboarding Autoservicio** | `/registro` | — | Alta nueva (Sandbox) | — |
-| **Webhook Stripe** | `POST /api/webhooks/stripe` | — | Firma `Stripe-Signature` | — |
 
-### Fase 2 — Oleada 1: Agenda y Reservas (`is_demo = true`, incluye `tesoreria`)
+### 8 Entornos Demo para el Catálogo Comercial `/ventas` (`is_demo = true`, todos con `tesoreria` activa)
 
-| Módulo (`key`) | Negocio Demo | Panel `/app` | Web Pública | Usuario (Email) | Contraseña |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **`nails`** (49 €/mes) | **Atelier Uñas Palma** | `/app/atelier-unas-palma` | `/n/atelier-unas-palma` | `clara@atelierunas.test` | `Demo2026!` |
-| **`pistas`** (69 €/mes) | **Club Pistas Marratxí** | `/app/club-pistas-marratxi` | `/p/club-pistas-marratxi` | `xisco@pistasmarratxi.test` | `Demo2026!` |
-| **`restaurante`** (59 €/mes) | **Bistró Santa Catalina** | `/app/bistro-santa-catalina` | `/r/bistro-santa-catalina` | `maria@bistrosantacatalina.test` | `Demo2026!` |
-
-### Fase 2 — Oleada 2: Catálogo, Presupuestos y Control de Caja (`is_demo = true`, incluye `tesoreria`)
-
-| Módulo (`key`) | Negocio Demo | Panel `/app` | Web Pública | Usuario (Email) | Contraseña |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **`latinos`** (59 €/mes) | **Colmado Latino Palma** | `/app/colmado-latino-palma` | `/l/colmado-latino-palma` | `mateo@colmadolatino.test` | `Demo2026!` |
-| **`distribuidora`** (79 €/mes) | **Distribuciones Baleares 24h** | `/app/distribuciones-baleares` | `/d/distribuciones-baleares` | `rafa@distbaleares.test` | `Demo2026!` |
-| **`reformas`** (59 €/mes) | **Reformas Serra Mallorca** | `/app/reformas-serra-mallorca` | `/ref/reformas-serra-mallorca` | `toni@reformasserra.test` | `Demo2026!` |
-| **`limpieza`** (49 €/mes) | **Brisa Limpieza Balear** | `/app/brisa-limpieza-balear` | `/lim/brisa-limpieza-balear` | `laura@brisalimpieza.test` | `Demo2026!` |
+| Módulo (`key`) | Cuota | Negocio Demo (Mallorca) | Panel `/app` | Web Pública | Usuario (Email) | Contraseña |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **`barberia`** | 49 €/mes | **Barbería Demo Palma** | `/app/barberia-demo-palma` | `/b/barberia-demo-palma` | `demo.barberia@prodigitalmallorca.com` | `Demo2026!` |
+| **`nails`** | 49 €/mes | **Atelier Uñas Palma** | `/app/atelier-unas-palma` | `/n/atelier-unas-palma` | `clara@atelierunas.test` | `Demo2026!` |
+| **`pistas`** | 69 €/mes | **Club Pistas Marratxí** | `/app/club-pistas-marratxi` | `/p/club-pistas-marratxi` | `xisco@pistasmarratxi.test` | `Demo2026!` |
+| **`restaurante`** | 59 €/mes | **Bistró Santa Catalina** | `/app/bistro-santa-catalina` | `/r/bistro-santa-catalina` | `maria@bistrosantacatalina.test` | `Demo2026!` |
+| **`latinos`** | 59 €/mes | **Colmado Latino Palma** | `/app/colmado-latino-palma` | `/l/colmado-latino-palma` | `mateo@colmadolatino.test` | `Demo2026!` |
+| **`distribuidora`** | 79 €/mes | **Distribuciones Baleares 24h** | `/app/distribuciones-baleares` | `/d/distribuciones-baleares` | `rafa@distbaleares.test` | `Demo2026!` |
+| **`reformas`** | 59 €/mes | **Reformas Serra Mallorca** | `/app/reformas-serra-mallorca` | `/ref/reformas-serra-mallorca` | `toni@reformasserra.test` | `Demo2026!` |
+| **`limpieza`** | 49 €/mes | **Brisa Limpieza Balear** | `/app/brisa-limpieza-balear` | `/lim/brisa-limpieza-balear` | `laura@brisalimpieza.test` | `Demo2026!` |
 
 ### Servicios Transversales
 
-- **Control de Caja y Tesorería (`tesoreria`, 29 €/mes):**
-  - Gestión de movimientos en `/app/{tenant:slug}/cashflow-movements` y widget de balance mensual en el dashboard.
-  - **Exportación CSV para gestoría (UTF-8 con BOM, separador `;`):** `GET /app/{tenant:slug}/tesoreria/exportar-csv` (estrictamente aislada al tenant autenticado).
-  - Registro idempotente de ingresos al completar citas (`barberia`, `nails`, `pistas`) o marcar pedidos como entregados (`latinos`, `distribuidora`).
-- **Sincronización de Calendario (`.ics`):**
-  - Feed privado RGPD: `GET /calendar/{tenant:slug}/{calendar_token}.ics` (gestión y revocación en `/app/{tenant:slug}/calendar-sync`).
-  - Evento individual + Google Calendar en todas las confirmaciones (`/b/`, `/n/`, `/p/`, `/r/`).
-- **QR Carta Digital imprimible:** `/app/{tenant:slug}/restaurant-menu-qr` (exclusivo para `restaurante`).
+- **Módulo Comercial (`/ventas`):** Revista interactiva paso de página (botones, teclado `←`/`→`, índice rápido y *swipe* táctil) con portada editorial + 8 pliegos sectoriales, enlaces en vivo a las webs demo y botón **"Iniciar Alta de Cliente"** hacia `/registro?module={key}`.
+- **Control de Caja y Tesorería (`tesoreria`, 29 €/mes):** `/app/{tenant:slug}/cashflow-movements`, widget de balance mensual y exportación CSV UTF-8 con BOM (`;`) en `GET /app/{tenant:slug}/tesoreria/exportar-csv`.
+- **Calendario `.ics` (RGPD):** `GET /calendar/{tenant:slug}/{calendar_token}.ics`, gestión/revocación en `/app/{tenant:slug}/calendar-sync` y botón **"Añadir a Google Calendar"** + `.ics` en las confirmaciones `/b/`, `/n/`, `/p/`, `/r/`.
+- **QR Carta Digital imprimible:** `/app/{tenant:slug}/restaurant-menu-qr` (solo módulo `restaurante`).
 
 ---
 
@@ -83,8 +72,8 @@ php artisan test
 
 ### Paso A — Servidor y `.env`
 
-- [ ] Confirmar PHP >= 8.2, Document Root en `public/`, base de datos MySQL 8 en hPanel y SSL activo en `app.prodigitalmallorca.com`.
-- [ ] Completar `.env` de producción (`APP_ENV=production`, `APP_DEBUG=false`, credenciales MySQL, `STRIPE_*` live con `STRIPE_SANDBOX=false`, `YOUSIGN_*` live con `YOUSIGN_SANDBOX=false` y SMTP).
+- [ ] Confirmar PHP >= 8.2, Document Root en `public/`, MySQL 8 en hPanel y SSL activo en `app.prodigitalmallorca.com`.
+- [ ] Completar `.env` de producción (`APP_ENV=production`, `APP_DEBUG=false`, credenciales MySQL, `STRIPE_*` live con `STRIPE_SANDBOX=false`, `YOUSIGN_*` live con `YOUSIGN_SANDBOX=false`, SMTP).
 
 ### Paso B — Comandos de despliegue
 
@@ -107,7 +96,9 @@ php artisan icons:cache
 ### Paso C — Smoke Test post-despliegue
 
 - [ ] `GET /up` -> `200 OK`.
-- [ ] Webs públicas `/b/...`, `/n/...`, `/p/...`, `/r/...`, `/l/...`, `/d/...`, `/ref/...`, `/lim/...` cargan sin errores.
+- [ ] `GET /ventas` redirige a `/ventas/login` sin sesión, permite entrada a `comercial@prodigitalmallorca.com` y bloquea con `403` a dueños de negocio normales.
+- [ ] Comercial logueado recibe `403` en `/admin` y nunca ve tenants reales (`is_demo = false`) en `/ventas`.
+- [ ] `GET /registro?module=pistas` preselecciona el módulo `pistas`.
 - [ ] `GET /calendar/{slug}/invalido.ics` -> `404`; con token válido -> `200` (`text/calendar`) sin email ni teléfono.
-- [ ] `GET /app/{slug}/tesoreria/exportar-csv` descarga CSV UTF-8 con BOM solo del tenant autenticado (403 ante acceso ajeno).
+- [ ] `GET /app/{slug}/tesoreria/exportar-csv` descarga CSV UTF-8 con BOM solo del tenant autenticado (`403` ante acceso ajeno).
 - [ ] `POST /api/webhooks/stripe` sin firma -> `400 Bad Request`.

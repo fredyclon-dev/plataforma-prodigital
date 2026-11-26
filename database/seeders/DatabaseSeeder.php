@@ -37,13 +37,24 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. SuperAdmin ProDigital
+        // 1. SuperAdmin ProDigital + Usuario Comercial (/ventas)
         User::updateOrCreate(
             ['email' => 'admin@prodigitalmallorca.com'],
             [
                 'name' => 'Administrador ProDigital',
                 'password' => Hash::make('ProDigital2026!'),
                 'is_superadmin' => true,
+                'is_sales' => true,
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'comercial@prodigitalmallorca.com'],
+            [
+                'name' => 'Equipo Comercial Mallorca',
+                'password' => Hash::make('Ventas2026!'),
+                'is_superadmin' => false,
+                'is_sales' => true,
             ]
         );
 
@@ -375,6 +386,43 @@ class DatabaseSeeder extends Seeder
 
             CashflowMovement::firstOrCreate(['source_type' => 'seed_demo', 'source_id' => 701], ['type' => CashflowMovement::TYPE_INCOME, 'category' => 'Servicios', 'concept' => 'Servicios semanales villas turísticas', 'amount' => 1680.00, 'movement_date' => now()->startOfMonth()->addDays(2)->format('Y-m-d'), 'payment_method' => CashflowMovement::METHOD_TRANSFER]);
             CashflowMovement::firstOrCreate(['source_type' => 'seed_demo', 'source_id' => 702], ['type' => CashflowMovement::TYPE_EXPENSE, 'category' => 'Suministros', 'concept' => 'Productos ecológicos y lavandería', 'amount' => 215.40, 'movement_date' => now()->startOfMonth()->addDays(4)->format('Y-m-d'), 'payment_method' => CashflowMovement::METHOD_CARD]);
+        });
+
+        // 12. Oleada 3 — Tenant Demo Barbería (is_demo = true) para completar los 8 sectores del catálogo /ventas
+        $demoBarberOwner = User::updateOrCreate(
+            ['email' => 'demo.barberia@prodigitalmallorca.com'],
+            ['name' => 'Biel Demo Barbería', 'password' => Hash::make('Demo2026!'), 'is_superadmin' => false, 'is_sales' => false]
+        );
+        $demoBarberia = Tenant::updateOrCreate(
+            ['slug' => 'barberia-demo-palma'],
+            [
+                'name' => 'Barbería Demo Palma',
+                'nif' => 'B16530999',
+                'email' => 'demo.barberia@prodigitalmallorca.com',
+                'phone' => '971 200 990',
+                'brand_color' => '#1B4332',
+                'status' => Tenant::STATUS_ACTIVE,
+                'is_demo' => true,
+                'stripe_customer_id' => 'cus_demo_barberia_palma',
+                'subscription_status' => 'active',
+            ]
+        );
+        $demoBarberia->ensureCalendarToken();
+        $demoBarberia->users()->syncWithoutDetaching([$demoBarberOwner->getKey() => ['role' => 'owner']]);
+        TenantModule::updateOrCreate(['tenant_id' => $demoBarberia->getKey(), 'module_id' => $barberiaModule->getKey()], ['status' => TenantModule::STATUS_ACTIVE, 'activated_at' => now()->subDays(15)]);
+        TenantModule::updateOrCreate(['tenant_id' => $demoBarberia->getKey(), 'module_id' => $tesoreriaModule->getKey()], ['status' => TenantModule::STATUS_ACTIVE, 'activated_at' => now()->subDays(15)]);
+
+        TenantContext::runFor($demoBarberia, function () use ($demoBarberia, $nextWorkday): void {
+            Contract::updateOrCreate(['external_id' => 'ys_demo_barberia_palma_001'], ['tenant_id' => $demoBarberia->getKey(), 'provider' => 'yousign', 'status' => Contract::STATUS_SIGNED, 'signed_at' => now()->subDays(15), 'pdf_url' => url('/storage/contracts/ys_demo_barberia_palma_001.pdf')]);
+            $b1 = Barber::firstOrCreate(['name' => 'Guillem Cortés'], ['specialty' => 'Corte clásico y perfilado a navaja', 'is_active' => true]);
+            Barber::firstOrCreate(['name' => 'Adrià Fluxà'], ['specialty' => 'Degradados y estilismo', 'is_active' => true]);
+            $s1 = BarberService::firstOrCreate(['name' => 'Corte Clásico'], ['duration_minutes' => 30, 'price' => 22.00, 'is_active' => true]);
+            BarberService::firstOrCreate(['name' => 'Corte y Barba Completo'], ['duration_minutes' => 45, 'price' => 32.00, 'is_active' => true]);
+            BarberService::firstOrCreate(['name' => 'Afeitado Tradicional'], ['duration_minutes' => 30, 'price' => 20.00, 'is_active' => true]);
+            $cust = Customer::firstOrCreate(['phone' => '619 880 100'], ['name' => 'Antoni Mir', 'email' => 'antoni.mir@ejemplo.es']);
+            Appointment::firstOrCreate(['barber_id' => $b1->getKey(), 'date' => $nextWorkday->format('Y-m-d'), 'start_time' => '10:00:00'], ['service_id' => $s1->getKey(), 'customer_id' => $cust->getKey(), 'end_time' => '10:30:00', 'status' => Appointment::STATUS_CONFIRMED, 'booking_code' => 'PD-DMO001']);
+            CashflowMovement::firstOrCreate(['source_type' => 'seed_demo', 'source_id' => 801], ['type' => CashflowMovement::TYPE_INCOME, 'category' => 'Servicios', 'concept' => 'Caja semanal cortes y barbas', 'amount' => 1540.00, 'movement_date' => now()->startOfMonth()->addDays(3)->format('Y-m-d'), 'payment_method' => CashflowMovement::METHOD_CARD]);
+            CashflowMovement::firstOrCreate(['source_type' => 'seed_demo', 'source_id' => 802], ['type' => CashflowMovement::TYPE_EXPENSE, 'category' => 'Alquiler', 'concept' => 'Alquiler local Avenidas Palma', 'amount' => 950.00, 'movement_date' => now()->startOfMonth()->addDays(1)->format('Y-m-d'), 'payment_method' => CashflowMovement::METHOD_SEPA]);
         });
     }
 

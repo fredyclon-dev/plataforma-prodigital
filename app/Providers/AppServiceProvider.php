@@ -2,12 +2,14 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use App\Services\Billing\BillingProviderInterface;
 use App\Services\Billing\SandboxBillingProvider;
 use App\Services\Billing\StripeBillingProvider;
 use App\Services\Contracts\ContractProviderInterface;
 use App\Services\Contracts\SandboxContractProvider;
 use App\Services\Contracts\YousignContractProvider;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -40,6 +42,6 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        //
+        Gate::define('access-sales', fn (User $user): bool => $user->canAccessSales());
     }
 }

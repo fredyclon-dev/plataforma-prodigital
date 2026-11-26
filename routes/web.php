@@ -9,6 +9,8 @@ use App\Http\Controllers\PublicCourtController;
 use App\Http\Controllers\PublicNailsController;
 use App\Http\Controllers\PublicQuoteController;
 use App\Http\Controllers\PublicRestaurantController;
+use App\Http\Controllers\SalesAuthController;
+use App\Http\Controllers\SalesCatalogController;
 use App\Models\Module;
 use App\Models\Tenant;
 use Illuminate\Support\Facades\Route;
@@ -176,3 +178,14 @@ Route::prefix('lim/{tenant:slug}')
 Route::get('/app/{tenant:slug}/tesoreria/exportar-csv', CashflowExportController::class)
     ->middleware('auth')
     ->name('app.tesoreria.export');
+
+// Módulo Comercial (/ventas) protegido por RBAC (is_sales o is_superadmin)
+Route::prefix('ventas')->group(function () {
+    Route::get('/login', [SalesAuthController::class, 'showLogin'])->name('sales.login');
+    Route::post('/login', [SalesAuthController::class, 'login'])->name('sales.login.submit');
+    Route::post('/logout', [SalesAuthController::class, 'logout'])->middleware('auth')->name('sales.logout');
+
+    Route::get('/', [SalesCatalogController::class, 'index'])
+        ->middleware('sales.access')
+        ->name('sales.catalog');
+});

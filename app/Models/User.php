@@ -22,6 +22,7 @@ class User extends Authenticatable implements FilamentUser, HasTenants, HasDefau
         'email',
         'password',
         'is_superadmin',
+        'is_sales',
     ];
 
     protected $hidden = [
@@ -35,7 +36,13 @@ class User extends Authenticatable implements FilamentUser, HasTenants, HasDefau
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_superadmin' => 'boolean',
+            'is_sales' => 'boolean',
         ];
+    }
+
+    public function canAccessSales(): bool
+    {
+        return (bool) ($this->is_sales || $this->is_superadmin);
     }
 
     public function tenants(): BelongsToMany
@@ -75,6 +82,11 @@ class User extends Authenticatable implements FilamentUser, HasTenants, HasDefau
 
         if ($this->is_superadmin) {
             return true;
+        }
+
+        // Principio de mínimo privilegio: un comercial nunca puede acceder a tenants reales (is_demo = false)
+        if ($this->is_sales && ! $tenant->is_demo) {
+            return false;
         }
 
         return $this->tenants()->whereKey($tenant->getKey())->exists();

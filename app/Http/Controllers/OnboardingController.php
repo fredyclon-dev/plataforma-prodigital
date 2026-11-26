@@ -21,12 +21,21 @@ use Illuminate\View\View;
 
 class OnboardingController extends Controller
 {
-    public function create(): View
+    public function create(Request $request): View
     {
-        $modules = Module::where('is_active', true)->orderBy('monthly_price')->get();
+        $modules = Module::where('is_active', true)
+            ->where('key', '!=', Module::KEY_TESORERIA)
+            ->orderBy('id')
+            ->get();
+
+        $requestedKey = (string) $request->query('module', '');
+        $selectedModuleKey = $modules->contains('key', $requestedKey)
+            ? $requestedKey
+            : ($modules->first()?->key ?? Module::KEY_BARBERIA);
 
         return view('onboarding.register', [
             'modules' => $modules,
+            'selectedModuleKey' => $selectedModuleKey,
         ]);
     }
 

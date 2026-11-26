@@ -9,6 +9,7 @@
                 ProDigital
             </a>
             <nav class="flex items-center gap-4 text-sm">
+                <a href="{{ url('/ventas') }}" class="text-[#57534E] hover:text-[#121212] transition-colors duration-150">Comercial</a>
                 <a href="{{ url('/app') }}" class="text-[#57534E] hover:text-[#121212] transition-colors duration-150">Acceso negocios</a>
                 <a href="{{ url('/admin') }}" class="text-[#57534E] hover:text-[#121212] transition-colors duration-150">SuperAdmin</a>
                 <a href="{{ route('onboarding.create') }}" class="btn-brand px-4 py-2 rounded-md text-xs sm:text-sm font-semibold">Alta de negocio</a>
