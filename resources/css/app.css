@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        --brand-color: #1B4332;
+    }
+
+    html {
+        background-color: #F8F7F4;
+        color: #121212;
+        font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+        font-family: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+        letter-spacing: -0.02em;
+    }
+}
+
+@layer components {
+    .btn-brand {
+        background-color: var(--brand-color);
+        color: #FFFFFF;
+        transition: opacity 150ms ease, background-color 150ms ease;
+    }
+
+    .btn-brand:hover:not(:disabled) {
+        opacity: 0.92;
+    }
+
+    .btn-brand:focus-visible {
+        outline: 2px solid var(--brand-color);
+        outline-offset: 2px;
+    }
+
+    .editorial-card {
+        background-color: #FFFFFF;
+        border: 1px solid #E5E5E0;
+        border-radius: 0.5rem;
+    }
+}
