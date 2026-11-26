@@ -50,19 +50,19 @@ php artisan test
 
 | Módulo (`key`) | Cuota | Negocio Demo (Mallorca) | Panel `/app` | Web Pública | Usuario (Email) | Contraseña |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`barberia`** | 49 €/mes | **Barbería Demo Palma** | `/app/barberia-demo-palma` | `/b/barberia-demo-palma` | `demo.barberia@prodigitalmallorca.com` | `Demo2026!` |
-| **`nails`** | 49 €/mes | **Atelier Uñas Palma** | `/app/atelier-unas-palma` | `/n/atelier-unas-palma` | `clara@atelierunas.test` | `Demo2026!` |
-| **`pistas`** | 69 €/mes | **Club Pistas Marratxí** | `/app/club-pistas-marratxi` | `/p/club-pistas-marratxi` | `xisco@pistasmarratxi.test` | `Demo2026!` |
-| **`restaurante`** | 59 €/mes | **Bistró Santa Catalina** | `/app/bistro-santa-catalina` | `/r/bistro-santa-catalina` | `maria@bistrosantacatalina.test` | `Demo2026!` |
-| **`latinos`** | 59 €/mes | **Colmado Latino Palma** | `/app/colmado-latino-palma` | `/l/colmado-latino-palma` | `mateo@colmadolatino.test` | `Demo2026!` |
-| **`distribuidora`** | 79 €/mes | **Distribuciones Baleares 24h** | `/app/distribuciones-baleares` | `/d/distribuciones-baleares` | `rafa@distbaleares.test` | `Demo2026!` |
-| **`reformas`** | 59 €/mes | **Reformas Serra Mallorca** | `/app/reformas-serra-mallorca` | `/ref/reformas-serra-mallorca` | `toni@reformasserra.test` | `Demo2026!` |
-| **`limpieza`** | 49 €/mes | **Brisa Limpieza Balear** | `/app/brisa-limpieza-balear` | `/lim/brisa-limpieza-balear` | `laura@brisalimpieza.test` | `Demo2026!` |
+| **`barberia`** | 20 €/mes | **Barbería Demo Palma** | `/app/barberia-demo-palma` | `/b/barberia-demo-palma` | `demo.barberia@prodigitalmallorca.com` | `Demo2026!` |
+| **`nails`** | 20 €/mes | **Atelier Uñas Palma** | `/app/atelier-unas-palma` | `/n/atelier-unas-palma` | `clara@atelierunas.test` | `Demo2026!` |
+| **`pistas`** | 20 €/mes | **Club Pistas Marratxí** | `/app/club-pistas-marratxi` | `/p/club-pistas-marratxi` | `xisco@pistasmarratxi.test` | `Demo2026!` |
+| **`restaurante`** | 20 €/mes | **Bistró Santa Catalina** | `/app/bistro-santa-catalina` | `/r/bistro-santa-catalina` | `maria@bistrosantacatalina.test` | `Demo2026!` |
+| **`latinos`** | 20 €/mes | **Colmado Latino Palma** | `/app/colmado-latino-palma` | `/l/colmado-latino-palma` | `mateo@colmadolatino.test` | `Demo2026!` |
+| **`distribuidora`** | 20 €/mes | **Distribuciones Baleares 24h** | `/app/distribuciones-baleares` | `/d/distribuciones-baleares` | `rafa@distbaleares.test` | `Demo2026!` |
+| **`reformas`** | 20 €/mes | **Reformas Serra Mallorca** | `/app/reformas-serra-mallorca` | `/ref/reformas-serra-mallorca` | `toni@reformasserra.test` | `Demo2026!` |
+| **`limpieza`** | 20 €/mes | **Brisa Limpieza Balear** | `/app/brisa-limpieza-balear` | `/lim/brisa-limpieza-balear` | `laura@brisalimpieza.test` | `Demo2026!` |
 
 ### Servicios Transversales
 
 - **Módulo Comercial (`/ventas`):** Revista interactiva paso de página (botones, teclado `←`/`→`, índice rápido y *swipe* táctil) con portada editorial + 8 pliegos sectoriales, enlaces en vivo a las webs demo y botón **"Iniciar Alta de Cliente"** hacia `/registro?module={key}`.
-- **Control de Caja y Tesorería (`tesoreria`, 29 €/mes):** `/app/{tenant:slug}/cashflow-movements`, widget de balance mensual y exportación CSV UTF-8 con BOM (`;`) en `GET /app/{tenant:slug}/tesoreria/exportar-csv`.
+- **Control de Caja y Tesorería (`tesoreria`, 20 €/mes):** `/app/{tenant:slug}/cashflow-movements`, widget de balance mensual y exportación CSV UTF-8 con BOM (`;`) en `GET /app/{tenant:slug}/tesoreria/exportar-csv`.
 - **Calendario `.ics` (RGPD):** `GET /calendar/{tenant:slug}/{calendar_token}.ics`, gestión/revocación en `/app/{tenant:slug}/calendar-sync` y botón **"Añadir a Google Calendar"** + `.ics` en las confirmaciones `/b/`, `/n/`, `/p/`, `/r/`.
 - **QR Carta Digital imprimible:** `/app/{tenant:slug}/restaurant-menu-qr` (solo módulo `restaurante`).
 

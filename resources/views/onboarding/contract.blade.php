@@ -36,7 +36,7 @@
         <div class="rounded-md border border-[#E5E5E0] bg-[#F8F7F4] p-5 text-sm text-[#121212] space-y-3 leading-relaxed">
             <p class="font-semibold">Resumen del acuerdo de servicio</p>
             <p class="text-[#57534E]">
-                Entre <strong class="text-[#121212]">ProDigital Mallorca</strong> y <strong class="text-[#121212]">{{ $tenant->name }}</strong> (NIF/CIF {{ $tenant->nif }}), se suscribe el acceso a la plataforma SaaS Multi-Tenant con el módulo <strong class="text-[#121212]">{{ $module?->name ?? 'Barbería' }}</strong> por una cuota mensual de <strong class="text-[#121212]">{{ number_format((float) ($module?->monthly_price ?? 49), 2, ',', '.') }} EUR/mes</strong> (IVA no incluido).
+                Entre <strong class="text-[#121212]">ProDigital Mallorca</strong> y <strong class="text-[#121212]">{{ $tenant->name }}</strong> (NIF/CIF {{ $tenant->nif }}), se suscribe el acceso a la plataforma SaaS Multi-Tenant con el módulo <strong class="text-[#121212]">{{ $module?->name ?? 'Barbería' }}</strong> por una cuota mensual de <strong class="text-[#121212]">{{ number_format((float) ($module?->monthly_price ?? 20), 2, ',', '.') }} EUR/mes</strong> (IVA no incluido).
             </p>
             <ul class="list-disc pl-5 text-xs text-[#57534E] space-y-1.5">
                 <li>Aislamiento lógico estricto por identificador de cliente (RGPD UE 2016/679).</li>
