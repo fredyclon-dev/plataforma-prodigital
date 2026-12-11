@@ -92,6 +92,22 @@ class User extends Authenticatable implements FilamentUser, HasTenants, HasDefau
         return $this->tenants()->whereKey($tenant->getKey())->exists();
     }
 
+    /**
+     * El propietario es el administrador del negocio (pivot tenant_user.role = owner).
+     * Los usuarios de equipo creados por él no lo son.
+     */
+    public function isOwnerOf(Tenant $tenant): bool
+    {
+        if ($this->is_superadmin) {
+            return true;
+        }
+
+        return $this->tenants()
+            ->whereKey($tenant->getKey())
+            ->wherePivot('role', 'owner')
+            ->exists();
+    }
+
     public function getDefaultTenant(Panel $panel): ?Model
     {
         if ($this->is_superadmin) {

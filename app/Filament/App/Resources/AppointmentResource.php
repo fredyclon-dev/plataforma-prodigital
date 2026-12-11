@@ -203,9 +203,20 @@ class AppointmentResource extends Resource
                     ->icon('heroicon-o-check')
                     ->color('success')
                     ->visible(fn (Appointment $record): bool => $record->status === Appointment::STATUS_CONFIRMED)
-                    ->action(function (Appointment $record): void {
+                    ->form([
+                        Forms\Components\Select::make('payment_method')
+                            ->label('Medio de pago')
+                            ->options([
+                                \App\Models\CashflowMovement::METHOD_CARD => 'Datáfono / tarjeta',
+                                \App\Models\CashflowMovement::METHOD_CASH => 'Efectivo',
+                            ])
+                            ->default(\App\Models\CashflowMovement::METHOD_CARD)
+                            ->required(),
+                    ])
+                    ->action(function (Appointment $record, array $data): void {
                         $record->update(['status' => Appointment::STATUS_COMPLETED]);
-                        app(\App\Services\Cashflow\CashflowService::class)->recordFromBarberAppointment($record);
+                        app(\App\Services\Cashflow\CashflowService::class)
+                            ->recordFromBarberAppointment($record, (string) $data['payment_method']);
                     }),
                 Tables\Actions\EditAction::make(),
             ]);
