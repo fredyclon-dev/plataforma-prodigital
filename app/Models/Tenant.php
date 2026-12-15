@@ -25,6 +25,13 @@ class Tenant extends Model implements HasName
         'phone',
         'brand_color',
         'logo_path',
+        'hero_title',
+        'hero_subtitle',
+        'hero_image_path',
+        'gallery_images',
+        'address',
+        'opening_hours',
+        'whatsapp_phone',
         'status',
         'is_demo',
         'calendar_token',
@@ -36,6 +43,7 @@ class Tenant extends Model implements HasName
     {
         return [
             'is_demo' => 'boolean',
+            'gallery_images' => 'array',
         ];
     }
 
@@ -287,5 +295,43 @@ class Tenant extends Model implements HasName
         $this->tenantModules()->update([
             'status' => TenantModule::STATUS_SUSPENDED,
         ]);
+    }
+
+    public function whatsappUrl(?string $message = null): ?string
+    {
+        $rawPhone = $this->whatsapp_phone ?: $this->phone;
+        $digits = preg_replace('/\D+/', '', (string) $rawPhone);
+
+        if ($digits === '') {
+            return null;
+        }
+
+        if (strlen($digits) === 9) {
+            $digits = '34'.$digits;
+        }
+
+        $base = "https://wa.me/{$digits}";
+
+        if ($message !== null && $message !== '') {
+            return $base.'?text='.rawurlencode($message);
+        }
+
+        return $base;
+    }
+
+    public function brandContrastColor(): string
+    {
+        $hex = ltrim((string) ($this->brand_color ?: '#1B4332'), '#');
+        if (strlen($hex) !== 6 || ! ctype_xdigit($hex)) {
+            return '#FFFFFF';
+        }
+
+        $r = hexdec(substr($hex, 0, 2)) / 255;
+        $g = hexdec(substr($hex, 2, 2)) / 255;
+        $b = hexdec(substr($hex, 4, 2)) / 255;
+
+        $luminance = (0.299 * $r) + (0.587 * $g) + (0.114 * $b);
+
+        return $luminance > 0.52 ? '#09090B' : '#FFFFFF';
     }
 }

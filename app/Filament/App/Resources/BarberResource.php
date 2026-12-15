@@ -44,6 +44,14 @@ class BarberResource extends Resource
                             ->label('Especialidad')
                             ->maxLength(255)
                             ->placeholder('Ej. Corte clásico, degradado y navaja'),
+                        Forms\Components\FileUpload::make('photo_path')
+                            ->label('Fotografía del profesional')
+                            ->image()
+                            ->avatar()
+                            ->directory('barber-photos')
+                            ->disk('public')
+                            ->helperText('Opcional. Se mostrará en el bloque de equipo de tu web pública.')
+                            ->columnSpanFull(),
                         Forms\Components\Toggle::make('is_active')
                             ->label('Disponible para reservas')
                             ->default(true),
@@ -55,6 +63,11 @@ class BarberResource extends Resource
     {
         return $table
             ->columns([
+                Tables\Columns\ImageColumn::make('photo_path')
+                    ->label('')
+                    ->disk('public')
+                    ->circular()
+                    ->defaultImageUrl(''),
                 Tables\Columns\TextColumn::make('name')
                     ->label('Profesional')
                     ->searchable()

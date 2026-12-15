@@ -13,6 +13,7 @@ export default {
             fontFamily: {
                 sans: ['"Plus Jakarta Sans"', ...defaultTheme.fontFamily.sans],
                 display: ['"Space Grotesk"', ...defaultTheme.fontFamily.sans],
+                serif: ['"Playfair Display"', ...defaultTheme.fontFamily.serif],
             },
             colors: {
                 editorial: {
@@ -26,6 +27,13 @@ export default {
                     success: '#15803D',
                     warning: '#B45309',
                     danger: '#B91C1C',
+                },
+                matte: {
+                    950: '#09090B',
+                    900: '#111114',
+                    800: '#19191E',
+                    700: '#25252D',
+                    600: '#34343F',
                 },
             },
         },

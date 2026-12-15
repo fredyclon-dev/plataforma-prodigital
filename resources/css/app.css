@@ -41,4 +41,33 @@
         border: 1px solid #E5E5E0;
         border-radius: 0.5rem;
     }
+
+    .barber-grid {
+        background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+        background-size: 28px 28px;
+    }
+
+    .barber-btn-primary {
+        background-color: var(--brand-color);
+        color: var(--brand-ink, #FFFFFF);
+        transition: opacity 150ms ease, filter 150ms ease;
+    }
+
+    .barber-btn-primary:hover:not(:disabled) {
+        filter: brightness(1.08);
+    }
+
+    .barber-btn-primary:focus-visible {
+        outline: 2px solid var(--brand-color);
+        outline-offset: 2px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
 }
