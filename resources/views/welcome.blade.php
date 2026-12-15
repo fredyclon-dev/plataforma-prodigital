@@ -65,7 +65,11 @@
                 @foreach ($demoTenants as $demoTenant)
                     <a href="{{ $demoTenant->primaryPublicUrl() }}" class="editorial-card p-5 flex items-center justify-between gap-4 hover:border-[#121212] transition-colors duration-150">
                         <div class="flex items-center gap-3 min-w-0">
-                            <span class="w-3 h-3 rounded-sm shrink-0" style="background-color: {{ $demoTenant->brand_color }};"></span>
+                            @if ($demoTenant->hero_image_path)
+                                <img src="{{ asset('storage/' . $demoTenant->hero_image_path) }}" alt="" loading="lazy" class="w-20 h-12 object-cover rounded-md shrink-0 border border-[#E5E5E0]">
+                            @else
+                                <span class="w-3 h-3 rounded-sm shrink-0" style="background-color: {{ $demoTenant->brand_color }};"></span>
+                            @endif
                             <div class="min-w-0">
                                 <p class="text-sm font-semibold text-[#121212] truncate">{{ $demoTenant->name }}</p>
                                 <p class="text-xs text-[#57534E]">{{ parse_url($demoTenant->primaryPublicUrl(), PHP_URL_PATH) }}{{ $demoTenant->is_demo ? ' · Demo' : '' }}</p>
