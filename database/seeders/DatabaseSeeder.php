@@ -28,6 +28,7 @@ use App\Models\SportsCourt;
 use App\Models\Tenant;
 use App\Models\TenantModule;
 use App\Models\User;
+use App\Support\DemoImages;
 use App\Support\TenantContext;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
@@ -142,9 +143,9 @@ class DatabaseSeeder extends Seeder
             $c2 = Customer::firstOrCreate(['phone' => '611 200 302'], ['name' => 'Biel Rosselló', 'email' => 'biel.rossello@ejemplo.es', 'notes' => 'Barba perfilada a navaja.']);
             $c3 = Customer::firstOrCreate(['phone' => '611 200 303'], ['name' => 'Mateu Vallespir', 'email' => null, 'notes' => 'Cliente habitual de mañanas.']);
 
-            Appointment::firstOrCreate(['barber_id' => $marc->getKey(), 'date' => $nextWorkday->format('Y-m-d'), 'start_time' => '10:00:00'], ['service_id' => $corteClasico->getKey(), 'customer_id' => $c1->getKey(), 'end_time' => '10:30:00', 'status' => Appointment::STATUS_CONFIRMED, 'booking_code' => 'PD-TRM001']);
-            Appointment::firstOrCreate(['barber_id' => $joan->getKey(), 'date' => $nextWorkday->format('Y-m-d'), 'start_time' => '11:00:00'], ['service_id' => $corteBarba->getKey(), 'customer_id' => $c2->getKey(), 'end_time' => '11:45:00', 'status' => Appointment::STATUS_CONFIRMED, 'booking_code' => 'PD-TRM002']);
-            Appointment::firstOrCreate(['barber_id' => $marc->getKey(), 'date' => $secondWorkday->format('Y-m-d'), 'start_time' => '16:30:00'], ['service_id' => $corteClasico->getKey(), 'customer_id' => $c3->getKey(), 'end_time' => '17:00:00', 'status' => Appointment::STATUS_CONFIRMED, 'booking_code' => 'PD-TRM003']);
+            Appointment::firstOrCreate(['booking_code' => 'PD-TRM001'], ['barber_id' => $marc->getKey(), 'date' => $nextWorkday->format('Y-m-d'), 'start_time' => '10:00:00', 'service_id' => $corteClasico->getKey(), 'customer_id' => $c1->getKey(), 'end_time' => '10:30:00', 'status' => Appointment::STATUS_CONFIRMED]);
+            Appointment::firstOrCreate(['booking_code' => 'PD-TRM002'], ['barber_id' => $joan->getKey(), 'date' => $nextWorkday->format('Y-m-d'), 'start_time' => '11:00:00', 'service_id' => $corteBarba->getKey(), 'customer_id' => $c2->getKey(), 'end_time' => '11:45:00', 'status' => Appointment::STATUS_CONFIRMED]);
+            Appointment::firstOrCreate(['booking_code' => 'PD-TRM003'], ['barber_id' => $marc->getKey(), 'date' => $secondWorkday->format('Y-m-d'), 'start_time' => '16:30:00', 'service_id' => $corteClasico->getKey(), 'customer_id' => $c3->getKey(), 'end_time' => '17:00:00', 'status' => Appointment::STATUS_CONFIRMED]);
         });
 
         // 4. Fase 1 — Salón Santa Catalina
@@ -185,8 +186,8 @@ class DatabaseSeeder extends Seeder
             BarberService::firstOrCreate(['name' => 'Pack Corte y Ritual Completo'], ['duration_minutes' => 60, 'price' => 40.00, 'is_active' => true]);
             $sc1 = Customer::firstOrCreate(['phone' => '622 400 810'], ['name' => 'Andreu Gelabert', 'email' => 'andreu.gelabert@ejemplo.es', 'notes' => 'Corte textura superior.']);
             $sc2 = Customer::firstOrCreate(['phone' => '622 400 811'], ['name' => 'Lluc Canyelles', 'email' => 'lluc.canyelles@ejemplo.es', 'notes' => 'Alergia a loción mentolada.']);
-            Appointment::firstOrCreate(['barber_id' => $pau->getKey(), 'date' => $nextWorkday->format('Y-m-d'), 'start_time' => '10:30:00'], ['service_id' => $corteEditorial->getKey(), 'customer_id' => $sc1->getKey(), 'end_time' => '11:05:00', 'status' => Appointment::STATUS_CONFIRMED, 'booking_code' => 'PD-CAT001']);
-            Appointment::firstOrCreate(['barber_id' => $tomeu->getKey(), 'date' => $secondWorkday->format('Y-m-d'), 'start_time' => '17:00:00'], ['service_id' => $ritualBarba->getKey(), 'customer_id' => $sc2->getKey(), 'end_time' => '17:30:00', 'status' => Appointment::STATUS_CONFIRMED, 'booking_code' => 'PD-CAT002']);
+            Appointment::firstOrCreate(['booking_code' => 'PD-CAT001'], ['barber_id' => $pau->getKey(), 'date' => $nextWorkday->format('Y-m-d'), 'start_time' => '10:30:00', 'service_id' => $corteEditorial->getKey(), 'customer_id' => $sc1->getKey(), 'end_time' => '11:05:00', 'status' => Appointment::STATUS_CONFIRMED]);
+            Appointment::firstOrCreate(['booking_code' => 'PD-CAT002'], ['barber_id' => $tomeu->getKey(), 'date' => $secondWorkday->format('Y-m-d'), 'start_time' => '17:00:00', 'service_id' => $ritualBarba->getKey(), 'customer_id' => $sc2->getKey(), 'end_time' => '17:30:00', 'status' => Appointment::STATUS_CONFIRMED]);
         });
 
         // 5. Oleada 1 — Demo Nails: Atelier Uñas Palma (+ Tesorería)
@@ -201,6 +202,7 @@ class DatabaseSeeder extends Seeder
                 'brand_color' => '#9E5E54',
                 'hero_title' => 'Manicura de autor, acrílico y nail art en Palma',
                 'hero_subtitle' => 'Explora nuestra carta de tratamientos, elige a tu especialista y reserva tu turno online al instante. Atención puntual en el centro de Palma y confirmación directa por WhatsApp.',
+                'hero_image_path' => DemoImages::install('nails'),
                 'address' => 'Av. de Jaume III, 19 · Palma de Mallorca',
                 'opening_hours' => 'Lun–Sáb · 09:30 – 14:00 · 15:30 – 20:00',
                 'whatsapp_phone' => '633 110 340',
@@ -228,8 +230,8 @@ class DatabaseSeeder extends Seeder
             NailService::firstOrCreate(['name' => 'Diseño Nail Art Editorial'], ['category' => NailService::CATEGORY_NAIL_ART, 'duration_minutes' => 30, 'price' => 18.00, 'is_active' => true]);
             $nc1 = Customer::firstOrCreate(['phone' => '633 110 401'], ['name' => 'Marta Bonet', 'email' => 'marta.bonet@ejemplo.es', 'notes' => 'Alergia a acetona pura.']);
             $nc2 = Customer::firstOrCreate(['phone' => '633 110 402'], ['name' => 'Aina Mascaró', 'email' => 'aina.mascaro@ejemplo.es', 'notes' => 'Prefiere tonos neutros.']);
-            NailAppointment::firstOrCreate(['specialist_id' => $clara->getKey(), 'date' => $nextWorkday->format('Y-m-d'), 'start_time' => '10:00:00'], ['service_id' => $manicura->getKey(), 'customer_id' => $nc1->getKey(), 'end_time' => '11:00:00', 'status' => NailAppointment::STATUS_CONFIRMED, 'notes' => 'Nota interna sensible: piel muy reactiva', 'booking_code' => 'PDN-PLM001']);
-            NailAppointment::firstOrCreate(['specialist_id' => $sofia->getKey(), 'date' => $secondWorkday->format('Y-m-d'), 'start_time' => '16:00:00'], ['service_id' => $pedicura->getKey(), 'customer_id' => $nc2->getKey(), 'end_time' => '17:00:00', 'status' => NailAppointment::STATUS_CONFIRMED, 'booking_code' => 'PDN-PLM002']);
+            NailAppointment::firstOrCreate(['booking_code' => 'PDN-PLM001'], ['specialist_id' => $clara->getKey(), 'date' => $nextWorkday->format('Y-m-d'), 'start_time' => '10:00:00', 'service_id' => $manicura->getKey(), 'customer_id' => $nc1->getKey(), 'end_time' => '11:00:00', 'status' => NailAppointment::STATUS_CONFIRMED, 'notes' => 'Nota interna sensible: piel muy reactiva']);
+            NailAppointment::firstOrCreate(['booking_code' => 'PDN-PLM002'], ['specialist_id' => $sofia->getKey(), 'date' => $secondWorkday->format('Y-m-d'), 'start_time' => '16:00:00', 'service_id' => $pedicura->getKey(), 'customer_id' => $nc2->getKey(), 'end_time' => '17:00:00', 'status' => NailAppointment::STATUS_CONFIRMED]);
             CashflowMovement::firstOrCreate(['source_type' => 'seed_demo', 'source_id' => 101], ['type' => CashflowMovement::TYPE_INCOME, 'category' => 'Servicios', 'concept' => 'Caja semanal manicura y pedicura', 'amount' => 1420.00, 'movement_date' => now()->startOfMonth()->addDays(2)->format('Y-m-d'), 'payment_method' => CashflowMovement::METHOD_CARD]);
             CashflowMovement::firstOrCreate(['source_type' => 'seed_demo', 'source_id' => 102], ['type' => CashflowMovement::TYPE_EXPENSE, 'category' => 'Proveedores', 'concept' => 'Reposición esmaltes y material desechable', 'amount' => 285.50, 'movement_date' => now()->startOfMonth()->addDays(3)->format('Y-m-d'), 'payment_method' => CashflowMovement::METHOD_TRANSFER]);
         });
@@ -238,7 +240,23 @@ class DatabaseSeeder extends Seeder
         $pistasOwner = User::updateOrCreate(['email' => 'xisco@pistasmarratxi.test'], ['name' => 'Xisco Coll', 'password' => Hash::make('Demo2026!'), 'is_superadmin' => false]);
         $clubPistas = Tenant::updateOrCreate(
             ['slug' => 'club-pistas-marratxi'],
-            ['name' => 'Club Pistas Marratxí', 'nif' => 'B16520222', 'email' => 'xisco@pistasmarratxi.test', 'phone' => '971 604 880', 'brand_color' => '#0F3D3E', 'status' => Tenant::STATUS_ACTIVE, 'is_demo' => true, 'stripe_customer_id' => 'cus_demo_pistas_marratxi', 'subscription_status' => 'active']
+            [
+                'name' => 'Club Pistas Marratxí',
+                'nif' => 'B16520222',
+                'email' => 'xisco@pistasmarratxi.test',
+                'phone' => '971 604 880',
+                'brand_color' => '#16A34A',
+                'hero_title' => 'Reserva tu pista de pádel, Fútbol 5 o Fútbol 7 en segundos',
+                'hero_subtitle' => 'Césped de última generación, iluminación LED profesional y parking gratuito en Marratxí. Elige pista, fecha y franja de 60 minutos sin llamadas ni esperas.',
+                'hero_image_path' => DemoImages::install('pistas'),
+                'address' => 'Camí de Sa Cabana, 42 · Polígono Marratxí, Mallorca',
+                'opening_hours' => 'Lun–Dom · 08:00 – 22:00 · Iluminación LED nocturna',
+                'whatsapp_phone' => '644 604 880',
+                'status' => Tenant::STATUS_ACTIVE,
+                'is_demo' => true,
+                'stripe_customer_id' => 'cus_demo_pistas_marratxi',
+                'subscription_status' => 'active',
+            ]
         );
         $clubPistas->ensureCalendarToken();
         $clubPistas->users()->syncWithoutDetaching([$pistasOwner->getKey() => ['role' => 'owner']]);
@@ -249,12 +267,14 @@ class DatabaseSeeder extends Seeder
             Contract::updateOrCreate(['external_id' => 'ys_demo_pistas_001'], ['tenant_id' => $clubPistas->getKey(), 'provider' => 'yousign', 'status' => Contract::STATUS_SIGNED, 'signed_at' => now()->subDays(9), 'pdf_url' => url('/storage/contracts/ys_demo_pistas_001.pdf')]);
             $padel1 = SportsCourt::firstOrCreate(['name' => 'Pista Pádel 1 Panorámica'], ['sport_type' => SportsCourt::SPORT_PADEL, 'surface' => 'Césped azul WPT', 'hourly_rate' => 24.00, 'is_covered' => true, 'is_active' => true]);
             SportsCourt::firstOrCreate(['name' => 'Pista Pádel 2 Exterior'], ['sport_type' => SportsCourt::SPORT_PADEL, 'surface' => 'Césped fibrilado', 'hourly_rate' => 20.00, 'is_covered' => false, 'is_active' => true]);
+            SportsCourt::firstOrCreate(['name' => 'Pista Pádel 3 Semicubierta'], ['sport_type' => SportsCourt::SPORT_PADEL, 'surface' => 'Césped monofilamento', 'hourly_rate' => 22.00, 'is_covered' => true, 'is_active' => true]);
             $futbol7 = SportsCourt::firstOrCreate(['name' => 'Campo Fútbol 7 Norte'], ['sport_type' => SportsCourt::SPORT_FUTBOL_7, 'surface' => 'Césped FIFA Pro', 'hourly_rate' => 65.00, 'is_covered' => false, 'is_active' => true]);
+            SportsCourt::firstOrCreate(['name' => 'Campo Fútbol 7 Sur LED'], ['sport_type' => SportsCourt::SPORT_FUTBOL_7, 'surface' => 'Césped FIFA Quality Pro', 'hourly_rate' => 68.00, 'is_covered' => false, 'is_active' => true]);
             SportsCourt::firstOrCreate(['name' => 'Pista Fútbol 5 Indoor'], ['sport_type' => SportsCourt::SPORT_FUTBOL_5, 'surface' => 'Césped sintético', 'hourly_rate' => 48.00, 'is_covered' => true, 'is_active' => true]);
             $pc1 = Customer::firstOrCreate(['phone' => '644 300 710'], ['name' => 'David Ramis', 'email' => 'david.ramis@ejemplo.es', 'notes' => 'Liga semanal de pádel.']);
             $pc2 = Customer::firstOrCreate(['phone' => '644 300 711'], ['name' => 'Sergi Llabrés', 'email' => 'sergi.llabres@ejemplo.es', 'notes' => 'Capitán equipo jueves.']);
-            CourtBooking::firstOrCreate(['court_id' => $padel1->getKey(), 'date' => $nextWorkday->format('Y-m-d'), 'start_time' => '18:00:00'], ['customer_id' => $pc1->getKey(), 'end_time' => '19:00:00', 'total_price' => 24.00, 'status' => CourtBooking::STATUS_CONFIRMED, 'booking_code' => 'PDP-MRX001']);
-            CourtBooking::firstOrCreate(['court_id' => $futbol7->getKey(), 'date' => $secondWorkday->format('Y-m-d'), 'start_time' => '20:00:00'], ['customer_id' => $pc2->getKey(), 'end_time' => '21:00:00', 'total_price' => 65.00, 'status' => CourtBooking::STATUS_CONFIRMED, 'booking_code' => 'PDP-MRX002']);
+            CourtBooking::firstOrCreate(['booking_code' => 'PDP-MRX001'], ['court_id' => $padel1->getKey(), 'date' => $nextWorkday->format('Y-m-d'), 'start_time' => '18:00:00', 'customer_id' => $pc1->getKey(), 'end_time' => '19:00:00', 'total_price' => 24.00, 'status' => CourtBooking::STATUS_CONFIRMED]);
+            CourtBooking::firstOrCreate(['booking_code' => 'PDP-MRX002'], ['court_id' => $futbol7->getKey(), 'date' => $secondWorkday->format('Y-m-d'), 'start_time' => '20:00:00', 'customer_id' => $pc2->getKey(), 'end_time' => '21:00:00', 'total_price' => 65.00, 'status' => CourtBooking::STATUS_CONFIRMED]);
             CashflowMovement::firstOrCreate(['source_type' => 'seed_demo', 'source_id' => 201], ['type' => CashflowMovement::TYPE_INCOME, 'category' => 'Servicios', 'concept' => 'Alquiler pistas pádel y fútbol semana 1', 'amount' => 2860.00, 'movement_date' => now()->startOfMonth()->addDays(4)->format('Y-m-d'), 'payment_method' => CashflowMovement::METHOD_CARD]);
             CashflowMovement::firstOrCreate(['source_type' => 'seed_demo', 'source_id' => 202], ['type' => CashflowMovement::TYPE_EXPENSE, 'category' => 'Suministros', 'concept' => 'Iluminación LED pistas y agua', 'amount' => 490.00, 'movement_date' => now()->startOfMonth()->addDays(5)->format('Y-m-d'), 'payment_method' => CashflowMovement::METHOD_SEPA]);
         });
@@ -271,6 +291,7 @@ class DatabaseSeeder extends Seeder
                 'brand_color' => '#C8A45E',
                 'hero_title' => 'Cocina de mercado, brasa y producto local en Santa Catalina',
                 'hero_subtitle' => 'Consulta nuestra carta digital con filtros de alérgenos al instante y reserva tu mesa en sala o terraza sin llamadas.',
+                'hero_image_path' => DemoImages::install('restaurante'),
                 'address' => 'Carrer de Sant Magí, 42 · Santa Catalina, Palma de Mallorca',
                 'opening_hours' => 'Mar–Dom · Comidas 13:00 – 15:30 · Cenas 20:00 – 22:30',
                 'whatsapp_phone' => '655 820 510',
@@ -307,8 +328,8 @@ class DatabaseSeeder extends Seeder
             RestaurantTable::firstOrCreate(['name' => 'Sala 02'], ['capacity' => 4, 'zone' => RestaurantTable::ZONE_INTERIOR, 'is_active' => true]);
             $rc1 = Customer::firstOrCreate(['phone' => '655 820 190'], ['name' => 'Elena Vidal', 'email' => 'elena.vidal@ejemplo.es', 'notes' => 'Celíaca en la mesa.']);
             $rc2 = Customer::firstOrCreate(['phone' => '655 820 191'], ['name' => 'Jordi Seguí', 'email' => 'jordi.segui@ejemplo.es', 'notes' => 'Aniversario.']);
-            RestaurantReservation::firstOrCreate(['table_id' => $mesaTerraza->getKey(), 'date' => $nextWorkday->format('Y-m-d'), 'time_slot' => '20:30:00'], ['customer_id' => $rc1->getKey(), 'party_size' => 4, 'zone_preference' => RestaurantReservation::ZONE_TERRAZA, 'status' => RestaurantReservation::STATUS_CONFIRMED, 'notes' => 'Nota sensible: intolerancia severa al gluten', 'booking_code' => 'PDR-CAT001']);
-            RestaurantReservation::firstOrCreate(['table_id' => $mesaInterior->getKey(), 'date' => $secondWorkday->format('Y-m-d'), 'time_slot' => '14:00:00'], ['customer_id' => $rc2->getKey(), 'party_size' => 5, 'zone_preference' => RestaurantReservation::ZONE_INTERIOR, 'status' => RestaurantReservation::STATUS_CONFIRMED, 'booking_code' => 'PDR-CAT002']);
+            RestaurantReservation::firstOrCreate(['booking_code' => 'PDR-CAT001'], ['table_id' => $mesaTerraza->getKey(), 'date' => $nextWorkday->format('Y-m-d'), 'time_slot' => '20:30:00', 'customer_id' => $rc1->getKey(), 'party_size' => 4, 'zone_preference' => RestaurantReservation::ZONE_TERRAZA, 'status' => RestaurantReservation::STATUS_CONFIRMED, 'notes' => 'Nota sensible: intolerancia severa al gluten']);
+            RestaurantReservation::firstOrCreate(['booking_code' => 'PDR-CAT002'], ['table_id' => $mesaInterior->getKey(), 'date' => $secondWorkday->format('Y-m-d'), 'time_slot' => '14:00:00', 'customer_id' => $rc2->getKey(), 'party_size' => 5, 'zone_preference' => RestaurantReservation::ZONE_INTERIOR, 'status' => RestaurantReservation::STATUS_CONFIRMED]);
             CashflowMovement::firstOrCreate(['source_type' => 'seed_demo', 'source_id' => 301], ['type' => CashflowMovement::TYPE_INCOME, 'category' => 'Servicios', 'concept' => 'Caja servicio sala y terraza fin de semana', 'amount' => 4120.00, 'movement_date' => now()->startOfMonth()->addDays(4)->format('Y-m-d'), 'payment_method' => CashflowMovement::METHOD_CARD]);
             CashflowMovement::firstOrCreate(['source_type' => 'seed_demo', 'source_id' => 302], ['type' => CashflowMovement::TYPE_EXPENSE, 'category' => 'Proveedores', 'concept' => 'Compra Mercapalma pescado y verdura', 'amount' => 1180.00, 'movement_date' => now()->startOfMonth()->addDays(5)->format('Y-m-d'), 'payment_method' => CashflowMovement::METHOD_TRANSFER]);
         });
@@ -422,6 +443,7 @@ class DatabaseSeeder extends Seeder
                 'brand_color' => '#967149',
                 'hero_title' => 'Cocinas a medida, reformas integrales y suelos especiales en Mallorca',
                 'hero_subtitle' => 'Especialistas en porcelánico, microcemento continuo y reformas llave en mano en toda la isla. Estima tu presupuesto orientativo y solicita visita técnica sin compromiso.',
+                'hero_image_path' => DemoImages::install('reformas'),
                 'address' => 'Polígono Son Castelló · Gremi de Sabaters, 18 · Palma',
                 'opening_hours' => 'Lun–Vie · 08:30 – 18:30 · Visitas técnicas con cita previa',
                 'whatsapp_phone' => '681 220 180',
@@ -464,6 +486,7 @@ class DatabaseSeeder extends Seeder
                 'brand_color' => '#0284C7',
                 'hero_title' => 'Limpieza profesional de viviendas, fin de obra y pisos turísticos en Mallorca',
                 'hero_subtitle' => 'Calcula tu presupuesto orientativo al momento según servicio, horas o vivienda y solicita fecha con confirmación directa por WhatsApp.',
+                'hero_image_path' => DemoImages::install('limpieza'),
                 'address' => 'Carrer de Blanquerna, 56 · Palma de Mallorca',
                 'opening_hours' => 'Lun–Sáb · 08:30 – 19:30',
                 'whatsapp_phone' => '690 310 770',
@@ -507,6 +530,7 @@ class DatabaseSeeder extends Seeder
                 'email' => 'demo.barberia@prodigitalmallorca.com',
                 'phone' => '971 200 990',
                 'brand_color' => '#1B4332',
+                'hero_image_path' => DemoImages::install('barberia'),
                 'status' => Tenant::STATUS_ACTIVE,
                 'is_demo' => true,
                 'stripe_customer_id' => 'cus_demo_barberia_palma',
@@ -526,7 +550,7 @@ class DatabaseSeeder extends Seeder
             BarberService::firstOrCreate(['name' => 'Corte y Barba Completo'], ['duration_minutes' => 45, 'price' => 32.00, 'is_active' => true]);
             BarberService::firstOrCreate(['name' => 'Afeitado Tradicional'], ['duration_minutes' => 30, 'price' => 20.00, 'is_active' => true]);
             $cust = Customer::firstOrCreate(['phone' => '619 880 100'], ['name' => 'Antoni Mir', 'email' => 'antoni.mir@ejemplo.es']);
-            Appointment::firstOrCreate(['barber_id' => $b1->getKey(), 'date' => $nextWorkday->format('Y-m-d'), 'start_time' => '10:00:00'], ['service_id' => $s1->getKey(), 'customer_id' => $cust->getKey(), 'end_time' => '10:30:00', 'status' => Appointment::STATUS_CONFIRMED, 'booking_code' => 'PD-DMO001']);
+            Appointment::firstOrCreate(['booking_code' => 'PD-DMO001'], ['barber_id' => $b1->getKey(), 'date' => $nextWorkday->format('Y-m-d'), 'start_time' => '10:00:00', 'service_id' => $s1->getKey(), 'customer_id' => $cust->getKey(), 'end_time' => '10:30:00', 'status' => Appointment::STATUS_CONFIRMED]);
             CashflowMovement::firstOrCreate(['source_type' => 'seed_demo', 'source_id' => 801], ['type' => CashflowMovement::TYPE_INCOME, 'category' => 'Servicios', 'concept' => 'Caja semanal cortes y barbas', 'amount' => 1540.00, 'movement_date' => now()->startOfMonth()->addDays(3)->format('Y-m-d'), 'payment_method' => CashflowMovement::METHOD_CARD]);
             CashflowMovement::firstOrCreate(['source_type' => 'seed_demo', 'source_id' => 802], ['type' => CashflowMovement::TYPE_EXPENSE, 'category' => 'Alquiler', 'concept' => 'Alquiler local Avenidas Palma', 'amount' => 950.00, 'movement_date' => now()->startOfMonth()->addDays(1)->format('Y-m-d'), 'payment_method' => CashflowMovement::METHOD_SEPA]);
         });

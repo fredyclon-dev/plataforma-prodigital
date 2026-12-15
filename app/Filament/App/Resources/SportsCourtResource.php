@@ -56,6 +56,14 @@ class SportsCourtResource extends Resource
                             ->label('Superficie')
                             ->maxLength(120)
                             ->placeholder('Ej. Césped artificial fibrilado'),
+                        Forms\Components\FileUpload::make('photo_path')
+                            ->label('Fotografía de la pista (opcional)')
+                            ->image()
+                            ->disk('public')
+                            ->directory('sports-courts')
+                            ->visibility('public')
+                            ->maxSize(2048)
+                            ->columnSpanFull(),
                         Forms\Components\TextInput::make('hourly_rate')
                             ->label('Tarifa por hora (EUR)')
                             ->numeric()
@@ -76,6 +84,12 @@ class SportsCourtResource extends Resource
     {
         return $table
             ->columns([
+                Tables\Columns\ImageColumn::make('photo_path')
+                    ->label('Foto')
+                    ->disk('public')
+                    ->square()
+                    ->size(40)
+                    ->defaultImageUrl(null),
                 Tables\Columns\TextColumn::make('name')
                     ->label('Pista')
                     ->searchable()
