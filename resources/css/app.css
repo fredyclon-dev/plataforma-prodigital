@@ -70,4 +70,29 @@
         -ms-overflow-style: none;
         scrollbar-width: none;
     }
+
+    .nails-dots {
+        background-image: radial-gradient(rgba(194, 155, 95, 0.2) 1px, transparent 1px);
+        background-size: 26px 26px;
+    }
+
+    .font-nails-editorial {
+        font-family: Georgia, 'Times New Roman', ui-serif, serif;
+        letter-spacing: -0.015em;
+    }
+
+    .nails-btn-primary {
+        background-color: var(--brand-color);
+        color: var(--brand-ink, #FFFFFF);
+        transition: opacity 150ms ease, filter 150ms ease;
+    }
+
+    .nails-btn-primary:hover:not(:disabled) {
+        filter: brightness(1.06);
+    }
+
+    .nails-btn-primary:focus-visible {
+        outline: 2px solid var(--brand-color);
+        outline-offset: 2px;
+    }
 }

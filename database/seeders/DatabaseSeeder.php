@@ -193,7 +193,22 @@ class DatabaseSeeder extends Seeder
         $nailsOwner = User::updateOrCreate(['email' => 'clara@atelierunas.test'], ['name' => 'Clara Muntaner', 'password' => Hash::make('Demo2026!'), 'is_superadmin' => false]);
         $atelierNails = Tenant::updateOrCreate(
             ['slug' => 'atelier-unas-palma'],
-            ['name' => 'Atelier Uñas Palma', 'nif' => 'B16520111', 'email' => 'clara@atelierunas.test', 'phone' => '971 712 340', 'brand_color' => '#7C2D12', 'status' => Tenant::STATUS_ACTIVE, 'is_demo' => true, 'stripe_customer_id' => 'cus_demo_atelier_unas', 'subscription_status' => 'active']
+            [
+                'name' => 'Atelier Uñas Palma',
+                'nif' => 'B16520111',
+                'email' => 'clara@atelierunas.test',
+                'phone' => '971 712 340',
+                'brand_color' => '#9E5E54',
+                'hero_title' => 'Manicura de autor, acrílico y nail art en Palma',
+                'hero_subtitle' => 'Explora nuestra carta de tratamientos, elige a tu especialista y reserva tu turno online al instante. Atención puntual en el centro de Palma y confirmación directa por WhatsApp.',
+                'address' => 'Av. de Jaume III, 19 · Palma de Mallorca',
+                'opening_hours' => 'Lun–Sáb · 09:30 – 14:00 · 15:30 – 20:00',
+                'whatsapp_phone' => '633 110 340',
+                'status' => Tenant::STATUS_ACTIVE,
+                'is_demo' => true,
+                'stripe_customer_id' => 'cus_demo_atelier_unas',
+                'subscription_status' => 'active',
+            ]
         );
         $atelierNails->ensureCalendarToken();
         $atelierNails->users()->syncWithoutDetaching([$nailsOwner->getKey() => ['role' => 'owner']]);
@@ -204,9 +219,12 @@ class DatabaseSeeder extends Seeder
             Contract::updateOrCreate(['external_id' => 'ys_demo_nails_001'], ['tenant_id' => $atelierNails->getKey(), 'provider' => 'yousign', 'status' => Contract::STATUS_SIGNED, 'signed_at' => now()->subDays(10), 'pdf_url' => url('/storage/contracts/ys_demo_nails_001.pdf')]);
             $clara = NailSpecialist::firstOrCreate(['name' => 'Clara Muntaner'], ['specialty' => 'Manicura rusa y refuerzo BIAB', 'is_active' => true]);
             $sofia = NailSpecialist::firstOrCreate(['name' => 'Sofía Riera'], ['specialty' => 'Acrílico estructural y Nail Art minimalista', 'is_active' => true]);
+            NailSpecialist::firstOrCreate(['name' => 'Valeria Pons'], ['specialty' => 'Pedicura spa y cuidado de uña natural', 'is_active' => true]);
             $manicura = NailService::firstOrCreate(['name' => 'Manicura Rusa Semipermanente'], ['category' => NailService::CATEGORY_MANICURA, 'duration_minutes' => 60, 'price' => 34.00, 'is_active' => true]);
+            NailService::firstOrCreate(['name' => 'Refuerzo BIAB + Color Nude'], ['category' => NailService::CATEGORY_MANICURA, 'duration_minutes' => 75, 'price' => 44.00, 'is_active' => true]);
             $pedicura = NailService::firstOrCreate(['name' => 'Pedicura Spa Completa'], ['category' => NailService::CATEGORY_PEDICURA, 'duration_minutes' => 60, 'price' => 42.00, 'is_active' => true]);
             NailService::firstOrCreate(['name' => 'Extensión Acrílico Natural'], ['category' => NailService::CATEGORY_ACRILICO, 'duration_minutes' => 90, 'price' => 58.00, 'is_active' => true]);
+            NailService::firstOrCreate(['name' => 'Relleno Acrílico + Semipermanente'], ['category' => NailService::CATEGORY_ACRILICO, 'duration_minutes' => 75, 'price' => 46.00, 'is_active' => true]);
             NailService::firstOrCreate(['name' => 'Diseño Nail Art Editorial'], ['category' => NailService::CATEGORY_NAIL_ART, 'duration_minutes' => 30, 'price' => 18.00, 'is_active' => true]);
             $nc1 = Customer::firstOrCreate(['phone' => '633 110 401'], ['name' => 'Marta Bonet', 'email' => 'marta.bonet@ejemplo.es', 'notes' => 'Alergia a acetona pura.']);
             $nc2 = Customer::firstOrCreate(['phone' => '633 110 402'], ['name' => 'Aina Mascaró', 'email' => 'aina.mascaro@ejemplo.es', 'notes' => 'Prefiere tonos neutros.']);

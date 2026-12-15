@@ -50,6 +50,14 @@ class NailSpecialistResource extends Resource
                             ->label('Especialidad')
                             ->maxLength(255)
                             ->placeholder('Ej. Manicura rusa, gel y diseño'),
+                        Forms\Components\FileUpload::make('photo_path')
+                            ->label('Fotografía de la especialista')
+                            ->image()
+                            ->avatar()
+                            ->directory('nail-specialist-photos')
+                            ->disk('public')
+                            ->helperText('Opcional. Se mostrará en el bloque de equipo de tu web pública.')
+                            ->columnSpanFull(),
                         Forms\Components\Toggle::make('is_active')
                             ->label('Disponible para reservas')
                             ->default(true),
@@ -61,6 +69,11 @@ class NailSpecialistResource extends Resource
     {
         return $table
             ->columns([
+                Tables\Columns\ImageColumn::make('photo_path')
+                    ->label('')
+                    ->disk('public')
+                    ->circular()
+                    ->defaultImageUrl(''),
                 Tables\Columns\TextColumn::make('name')
                     ->label('Especialista')
                     ->searchable()
