@@ -31,13 +31,28 @@ class PublicQuoteController extends Controller
             ->orderByDesc('id')
             ->get();
 
+        $isLimpieza = $moduleKey === Module::KEY_LIMPIEZA;
+
+        $galleryImages = collect($tenant->gallery_images ?? [])
+            ->filter(fn ($path) => is_string($path) && trim($path) !== '')
+            ->values()
+            ->all();
+
+        $whatsappUrl = $tenant->whatsappUrl(
+            $isLimpieza
+                ? sprintf('Hola %s, quiero consultar disponibilidad y presupuesto para un servicio de limpieza.', $tenant->name)
+                : sprintf('Hola %s, quiero solicitar información y agendar visita técnica para un proyecto de reforma.', $tenant->name)
+        );
+
         return view('public.quotes', [
             'tenant' => $tenant,
             'moduleKey' => $moduleKey,
-            'isLimpieza' => $moduleKey === Module::KEY_LIMPIEZA,
+            'isLimpieza' => $isLimpieza,
             'packages' => $packages,
             'projects' => $projects,
-            'storeRoute' => $moduleKey === Module::KEY_LIMPIEZA
+            'galleryImages' => $galleryImages,
+            'whatsappUrl' => $whatsappUrl,
+            'storeRoute' => $isLimpieza
                 ? route('public.limpieza.store', ['tenant' => $tenant->slug])
                 : route('public.reformas.store', ['tenant' => $tenant->slug]),
         ]);
@@ -82,10 +97,7 @@ class PublicQuoteController extends Controller
 
         $estimatedBudget = null;
         if ($package) {
-            $qty = (float) $validated['estimated_area_or_hours'];
-            $estimatedBudget = in_array($package->unit_type, [ServicePackage::UNIT_M2, ServicePackage::UNIT_HORA], true)
-                ? round((float) $package->base_price * $qty, 2)
-                : round((float) $package->base_price, 2);
+            $estimatedBudget = $package->estimateTotal((float) $validated['estimated_area_or_hours']);
         }
 
         $quote = DB::transaction(function () use ($validated, $moduleKey, $estimatedBudget): QuoteRequest {
@@ -156,24 +168,29 @@ class PublicQuoteController extends Controller
 
     protected function buildWhatsappUrl(Tenant $tenant, QuoteRequest $quote, string $moduleKey): string
     {
-        $digits = preg_replace('/\D+/', '', (string) ($tenant->phone ?? ''));
+        $rawPhone = $tenant->whatsapp_phone ?: $tenant->phone;
+        $digits = preg_replace('/\D+/', '', (string) ($rawPhone ?? ''));
         if ($digits !== '' && strlen($digits) === 9) {
             $digits = '34'.$digits;
         }
 
-        $unitLabel = $moduleKey === Module::KEY_LIMPIEZA ? 'horas/unidades' : 'm2/unidades';
+        $unitLabel = $moduleKey === Module::KEY_LIMPIEZA ? 'horas/viviendas' : 'm2/unidades';
         $budgetLine = $quote->estimated_budget
             ? "\nEstimación orientativa: ".number_format((float) $quote->estimated_budget, 2, ',', '.').' EUR'
             : '';
+        $dateLine = $quote->preferred_date
+            ? "\nFecha deseada: ".$quote->preferred_date->format('d/m/Y')
+            : '';
 
         $message = sprintf(
-            "Hola %s, he solicitado presupuesto (%s).\nServicio: %s\nCantidad: %s %s\nZona: %s%s\nCliente: %s",
+            "Hola %s, he solicitado presupuesto (%s).\nServicio: %s\nCantidad: %s %s\nZona: %s%s%s\nCliente: %s",
             $tenant->name,
             $quote->quote_code,
             $quote->service_type,
             rtrim(rtrim((string) $quote->estimated_area_or_hours, '0'), '.'),
             $unitLabel,
             $quote->location_zone,
+            $dateLine,
             $budgetLine,
             $quote->customer->name
         );

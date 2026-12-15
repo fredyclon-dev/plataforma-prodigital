@@ -18,6 +18,7 @@ class PortfolioProject extends Model
         'title',
         'location',
         'summary',
+        'photo_path',
         'completion_days',
         'is_featured',
     ];

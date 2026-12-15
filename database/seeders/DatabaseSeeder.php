@@ -378,7 +378,22 @@ class DatabaseSeeder extends Seeder
         $refOwner = User::updateOrCreate(['email' => 'toni@reformasserra.test'], ['name' => 'Toni Serra', 'password' => Hash::make('Demo2026!'), 'is_superadmin' => false]);
         $reformas = Tenant::updateOrCreate(
             ['slug' => 'reformas-serra-mallorca'],
-            ['name' => 'Reformas Serra Mallorca', 'nif' => 'B16530333', 'email' => 'toni@reformasserra.test', 'phone' => '971 502 180', 'brand_color' => '#3F3F46', 'status' => Tenant::STATUS_ACTIVE, 'is_demo' => true, 'stripe_customer_id' => 'cus_demo_reformas_serra', 'subscription_status' => 'active']
+            [
+                'name' => 'Reformas Serra Mallorca',
+                'nif' => 'B16530333',
+                'email' => 'toni@reformasserra.test',
+                'phone' => '971 502 180',
+                'brand_color' => '#967149',
+                'hero_title' => 'Cocinas a medida, reformas integrales y suelos especiales en Mallorca',
+                'hero_subtitle' => 'Especialistas en porcelánico, microcemento continuo y reformas llave en mano en toda la isla. Estima tu presupuesto orientativo y solicita visita técnica sin compromiso.',
+                'address' => 'Polígono Son Castelló · Gremi de Sabaters, 18 · Palma',
+                'opening_hours' => 'Lun–Vie · 08:30 – 18:30 · Visitas técnicas con cita previa',
+                'whatsapp_phone' => '681 220 180',
+                'status' => Tenant::STATUS_ACTIVE,
+                'is_demo' => true,
+                'stripe_customer_id' => 'cus_demo_reformas_serra',
+                'subscription_status' => 'active',
+            ]
         );
         $reformas->ensureCalendarToken();
         $reformas->users()->syncWithoutDetaching([$refOwner->getKey() => ['role' => 'owner']]);
@@ -405,7 +420,22 @@ class DatabaseSeeder extends Seeder
         $limpOwner = User::updateOrCreate(['email' => 'laura@brisalimpieza.test'], ['name' => 'Laura Fiol', 'password' => Hash::make('Demo2026!'), 'is_superadmin' => false]);
         $limpieza = Tenant::updateOrCreate(
             ['slug' => 'brisa-limpieza-balear'],
-            ['name' => 'Brisa Limpieza Balear', 'nif' => 'B16530444', 'email' => 'laura@brisalimpieza.test', 'phone' => '971 390 770', 'brand_color' => '#1B4332', 'status' => Tenant::STATUS_ACTIVE, 'is_demo' => true, 'stripe_customer_id' => 'cus_demo_brisa_limpieza', 'subscription_status' => 'active']
+            [
+                'name' => 'Brisa Limpieza Balear',
+                'nif' => 'B16530444',
+                'email' => 'laura@brisalimpieza.test',
+                'phone' => '971 390 770',
+                'brand_color' => '#0284C7',
+                'hero_title' => 'Limpieza profesional de viviendas, fin de obra y pisos turísticos en Mallorca',
+                'hero_subtitle' => 'Calcula tu presupuesto orientativo al momento según servicio, horas o vivienda y solicita fecha con confirmación directa por WhatsApp.',
+                'address' => 'Carrer de Blanquerna, 56 · Palma de Mallorca',
+                'opening_hours' => 'Lun–Sáb · 08:30 – 19:30',
+                'whatsapp_phone' => '690 310 770',
+                'status' => Tenant::STATUS_ACTIVE,
+                'is_demo' => true,
+                'stripe_customer_id' => 'cus_demo_brisa_limpieza',
+                'subscription_status' => 'active',
+            ]
         );
         $limpieza->ensureCalendarToken();
         $limpieza->users()->syncWithoutDetaching([$limpOwner->getKey() => ['role' => 'owner']]);
@@ -419,6 +449,7 @@ class DatabaseSeeder extends Seeder
             ServicePackage::firstOrCreate(['module_key' => Module::KEY_LIMPIEZA, 'name' => 'Check-out Alquiler Turístico'], ['unit_type' => ServicePackage::UNIT_VIVIENDA, 'base_price' => 115.00, 'description' => 'Puesta a punto entre huéspedes, cambio de lencería y revisión de inventario.', 'is_active' => true]);
 
             PortfolioProject::firstOrCreate(['module_key' => Module::KEY_LIMPIEZA, 'title' => 'Puesta a Punto Fin de Obra Villa 220 m²'], ['location' => 'Sóller · Puerto de Sóller', 'summary' => 'Equipo de 3 operarias en jornada intensiva con maquinaria de aspiración industrial y cristales.', 'completion_days' => 1, 'is_featured' => true]);
+            PortfolioProject::firstOrCreate(['module_key' => Module::KEY_LIMPIEZA, 'title' => 'Check-out y Puesta a Punto Apartamento Turístico'], ['location' => 'Palma · El Molinar', 'summary' => 'Limpieza completa de 3 dormitorios, dos baños, terraza y reposición de lencería entre estancias.', 'completion_days' => 1, 'is_featured' => true]);
 
             $cust = Customer::firstOrCreate(['phone' => '690 310 550'], ['name' => 'Isabel Morey', 'email' => 'isabel.morey@ejemplo.es']);
             QuoteRequest::firstOrCreate(['quote_code' => 'PDLM-SLR001'], ['module_key' => Module::KEY_LIMPIEZA, 'customer_id' => $cust->getKey(), 'service_type' => 'Check-out Alquiler Turístico', 'estimated_area_or_hours' => 1, 'location_zone' => 'Deià / Sóller', 'estimated_budget' => 115.00, 'status' => QuoteRequest::STATUS_NEW, 'details' => 'Vivienda vacacional de 3 dormitorios, entrada cada sábado.']);

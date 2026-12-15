@@ -1,0 +1,54 @@
+/* Hogar Impecable Mallorca — Blanco puro, azul cielo/turquesa y verde menta suave */
+
+:root {
+  --petrol-900: #0f2937;
+  --sky-500: #0ea5e9;
+  --sky-600: #0284c7;
+  --mint-400: #34d399;
+  --mint-500: #10b981;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+.font-display {
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Textura fresca y ligera */
+.fresh-dots {
+  background-image: radial-gradient(rgba(14, 165, 233, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-up {
+  animation: fadeSlideUp 0.22s ease-out both;
+}
+
+@keyframes pulseMint {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.6;
+  }
+}
+
+.pulse-mint {
+  animation: pulseMint 1.9s ease-in-out infinite;
+}
