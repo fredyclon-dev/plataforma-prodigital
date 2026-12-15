@@ -1,0 +1,65 @@
+/* Suministros Express Palma — Blanco, azul corporativo fuerte y naranja acción/ofertas */
+
+:root {
+  --corp-950: #071d44;
+  --corp-900: #0b2a63;
+  --corp-800: #0f3d8a;
+  --corp-600: #1d4ed8;
+  --action-500: #f97316;
+  --action-600: #ea580c;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+.font-display {
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Patrón técnico sutil en hero */
+.corp-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes fadePop {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-pop {
+  animation: fadePop 0.22s ease-out both;
+}
+
+@keyframes pulseOrange {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.65;
+  }
+}
+
+.pulse-orange {
+  animation: pulseOrange 1.8s ease-in-out infinite;
+}

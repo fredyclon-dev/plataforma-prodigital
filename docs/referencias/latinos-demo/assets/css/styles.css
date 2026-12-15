@@ -1,0 +1,64 @@
+/* Sabores Latinos Mallorca — Blanco limpio, amarillo cálido y rojo terracota */
+
+:root {
+  --terracotta-500: #d95338;
+  --terracotta-600: #c84b31;
+  --terracotta-700: #a83820;
+  --sun-400: #fbbf24;
+  --sun-500: #f59e0b;
+  --cocoa-900: #241b18;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+.font-display {
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Textura cálida sutil en hero */
+.warm-pattern {
+  background-image: radial-gradient(rgba(200, 75, 49, 0.11) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Scrollbar discreta en categorías */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-pop {
+  animation: popIn 0.22s ease-out both;
+}
+
+@keyframes pulseWarm {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.65;
+  }
+}
+
+.pulse-warm {
+  animation: pulseWarm 1.9s ease-in-out infinite;
+}
