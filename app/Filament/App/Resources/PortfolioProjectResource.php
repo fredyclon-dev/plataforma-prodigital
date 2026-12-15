@@ -75,6 +75,13 @@ class PortfolioProjectResource extends Resource
                             ->label('Resumen técnico')
                             ->rows(3)
                             ->columnSpanFull(),
+                        Forms\Components\FileUpload::make('photo_path')
+                            ->label('Fotografía del proyecto')
+                            ->image()
+                            ->directory('portfolio-projects')
+                            ->disk('public')
+                            ->helperText('Opcional. Se mostrará en la galería de trabajos realizados de tu web pública.')
+                            ->columnSpanFull(),
                         Forms\Components\Toggle::make('is_featured')
                             ->label('Destacado en portada')
                             ->default(true),
@@ -86,6 +93,11 @@ class PortfolioProjectResource extends Resource
     {
         return $table
             ->columns([
+                Tables\Columns\ImageColumn::make('photo_path')
+                    ->label('')
+                    ->disk('public')
+                    ->square()
+                    ->defaultImageUrl(''),
                 Tables\Columns\TextColumn::make('title')->label('Proyecto')->searchable()->sortable(),
                 Tables\Columns\TextColumn::make('location')->label('Zona')->placeholder('-'),
                 Tables\Columns\TextColumn::make('completion_days')->label('Plazo')->suffix(' días')->placeholder('-'),

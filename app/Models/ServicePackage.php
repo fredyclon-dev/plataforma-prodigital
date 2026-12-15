@@ -42,4 +42,13 @@ class ServicePackage extends Model
             'is_active' => 'boolean',
         ];
     }
+
+    public function estimateTotal(float $quantity): float
+    {
+        $qty = max(1.0, $quantity);
+
+        return in_array($this->unit_type, [self::UNIT_M2, self::UNIT_HORA], true)
+            ? round((float) $this->base_price * $qty, 2)
+            : round((float) $this->base_price, 2);
+    }
 }

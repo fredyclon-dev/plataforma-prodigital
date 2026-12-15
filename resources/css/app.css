@@ -120,4 +120,31 @@
         outline: 2px solid var(--brand-color);
         outline-offset: 2px;
     }
+
+    .arch-grid {
+        background-image:
+            linear-gradient(to right, rgba(31, 35, 40, 0.045) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(31, 35, 40, 0.045) 1px, transparent 1px);
+        background-size: 36px 36px;
+    }
+
+    .fresh-dots {
+        background-image: radial-gradient(rgba(14, 165, 233, 0.14) 1px, transparent 1px);
+        background-size: 24px 24px;
+    }
+
+    .quotes-btn-primary {
+        background-color: var(--brand-color);
+        color: var(--brand-ink, #FFFFFF);
+        transition: opacity 150ms ease, filter 150ms ease;
+    }
+
+    .quotes-btn-primary:hover:not(:disabled) {
+        filter: brightness(1.06);
+    }
+
+    .quotes-btn-primary:focus-visible {
+        outline: 2px solid var(--brand-color);
+        outline-offset: 2px;
+    }
 }
