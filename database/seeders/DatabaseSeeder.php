@@ -263,7 +263,22 @@ class DatabaseSeeder extends Seeder
         $restauranteOwner = User::updateOrCreate(['email' => 'maria@bistrosantacatalina.test'], ['name' => 'Maria Alcover', 'password' => Hash::make('Demo2026!'), 'is_superadmin' => false]);
         $bistro = Tenant::updateOrCreate(
             ['slug' => 'bistro-santa-catalina'],
-            ['name' => 'Bistró Santa Catalina', 'nif' => 'B16520333', 'email' => 'maria@bistrosantacatalina.test', 'phone' => '971 289 510', 'brand_color' => '#292524', 'status' => Tenant::STATUS_ACTIVE, 'is_demo' => true, 'stripe_customer_id' => 'cus_demo_bistro_catalina', 'subscription_status' => 'active']
+            [
+                'name' => 'Bistró Santa Catalina',
+                'nif' => 'B16520333',
+                'email' => 'maria@bistrosantacatalina.test',
+                'phone' => '971 289 510',
+                'brand_color' => '#C8A45E',
+                'hero_title' => 'Cocina de mercado, brasa y producto local en Santa Catalina',
+                'hero_subtitle' => 'Consulta nuestra carta digital con filtros de alérgenos al instante y reserva tu mesa en sala o terraza sin llamadas.',
+                'address' => 'Carrer de Sant Magí, 42 · Santa Catalina, Palma de Mallorca',
+                'opening_hours' => 'Mar–Dom · Comidas 13:00 – 15:30 · Cenas 20:00 – 22:30',
+                'whatsapp_phone' => '655 820 510',
+                'status' => Tenant::STATUS_ACTIVE,
+                'is_demo' => true,
+                'stripe_customer_id' => 'cus_demo_bistro_catalina',
+                'subscription_status' => 'active',
+            ]
         );
         $bistro->ensureCalendarToken();
         $bistro->users()->syncWithoutDetaching([$restauranteOwner->getKey() => ['role' => 'owner']]);
@@ -275,11 +290,17 @@ class DatabaseSeeder extends Seeder
             $entrantes = RestaurantCategory::firstOrCreate(['name' => 'Entrantes de Mercado'], ['sort_order' => 1, 'is_active' => true]);
             $principales = RestaurantCategory::firstOrCreate(['name' => 'Arroces y Principales'], ['sort_order' => 2, 'is_active' => true]);
             $postres = RestaurantCategory::firstOrCreate(['name' => 'Postres de la Casa'], ['sort_order' => 3, 'is_active' => true]);
+            $bodega = RestaurantCategory::firstOrCreate(['name' => 'Bodega y Bebidas'], ['sort_order' => 4, 'is_active' => true]);
             RestaurantDish::firstOrCreate(['name' => 'Coca de Trampó Mallorquín'], ['category_id' => $entrantes->getKey(), 'description' => 'Masa artesanal de aceite de oliva con pimiento rojo, tomate de ramallet y cebolla.', 'price' => 11.50, 'allergens' => ['gluten'], 'is_vegetarian' => true, 'is_gluten_free' => false, 'is_available' => true]);
             RestaurantDish::firstOrCreate(['name' => 'Tartar de Tomate Ramallet y Aguacate'], ['category_id' => $entrantes->getKey(), 'description' => 'Con alcaparras de Campos, aceite de oliva virgen extra y flor de sal d\'Es Trenc.', 'price' => 13.00, 'allergens' => [], 'is_vegetarian' => true, 'is_gluten_free' => true, 'is_available' => true]);
+            RestaurantDish::firstOrCreate(['name' => 'Pulpo a la Brasa con Patató de Sa Pobla'], ['category_id' => $entrantes->getKey(), 'description' => 'Pata de pulpo asada sobre brasa de encina, emulsión de pimentón tap de cortí y aceite de oliva.', 'price' => 19.50, 'allergens' => ['moluscos'], 'is_vegetarian' => false, 'is_gluten_free' => true, 'is_available' => true]);
             RestaurantDish::firstOrCreate(['name' => 'Arroz Seco de Gamba Roja de Sóller'], ['category_id' => $principales->getKey(), 'description' => 'Elaborado con fumet de pescado de roca y alioli suave.', 'price' => 26.50, 'allergens' => ['crustaceos', 'pescado', 'huevo'], 'is_vegetarian' => false, 'is_gluten_free' => true, 'is_available' => true]);
             RestaurantDish::firstOrCreate(['name' => 'Lubina Salvaje a la Brasa'], ['category_id' => $principales->getKey(), 'description' => 'Acompañada de verduras de temporada asadas al carbón.', 'price' => 24.00, 'allergens' => ['pescado'], 'is_vegetarian' => false, 'is_gluten_free' => true, 'is_available' => true]);
+            RestaurantDish::firstOrCreate(['name' => 'Solomillo de Ternera Mallorquina a la Brasa'], ['category_id' => $principales->getKey(), 'description' => 'Corte madurado 30 días con chalotas glaseadas y jugo de hierbas de la Serra.', 'price' => 28.00, 'allergens' => [], 'is_vegetarian' => false, 'is_gluten_free' => true, 'is_available' => true]);
             RestaurantDish::firstOrCreate(['name' => 'Gató de Almendra Mallorquina'], ['category_id' => $postres->getKey(), 'description' => 'Bizcocho tradicional sin harina de trigo servido con helado artesano de almendra.', 'price' => 7.50, 'allergens' => ['frutos_secos', 'huevo', 'lacteos'], 'is_vegetarian' => true, 'is_gluten_free' => true, 'is_available' => true]);
+            RestaurantDish::firstOrCreate(['name' => 'Tarta Cremosa de Queso Mahonés'], ['category_id' => $postres->getKey(), 'description' => 'Horneada cada mañana con queso curado de Menorca y mermelada de higos.', 'price' => 8.00, 'allergens' => ['lacteos', 'huevo', 'gluten'], 'is_vegetarian' => true, 'is_gluten_free' => false, 'is_available' => true]);
+            RestaurantDish::firstOrCreate(['name' => 'Vino Blanco Binissalem D.O. (Copa)'], ['category_id' => $bodega->getKey(), 'description' => 'Prensal Blanc fresco con notas cítricas y salinas de Mallorca.', 'price' => 5.50, 'allergens' => ['sulfitos'], 'is_vegetarian' => true, 'is_gluten_free' => true, 'is_available' => true]);
+            RestaurantDish::firstOrCreate(['name' => 'Limonada Artesanal de Sóller'], ['category_id' => $bodega->getKey(), 'description' => 'Limones recién exprimidos del valle de Sóller con hierbabuena fresca.', 'price' => 4.20, 'allergens' => [], 'is_vegetarian' => true, 'is_gluten_free' => true, 'is_available' => true]);
             $mesaTerraza = RestaurantTable::firstOrCreate(['name' => 'Terraza 01'], ['capacity' => 4, 'zone' => RestaurantTable::ZONE_TERRAZA, 'is_active' => true]);
             RestaurantTable::firstOrCreate(['name' => 'Terraza 02'], ['capacity' => 2, 'zone' => RestaurantTable::ZONE_TERRAZA, 'is_active' => true]);
             $mesaInterior = RestaurantTable::firstOrCreate(['name' => 'Sala 01'], ['capacity' => 6, 'zone' => RestaurantTable::ZONE_INTERIOR, 'is_active' => true]);

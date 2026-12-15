@@ -95,4 +95,29 @@
         outline: 2px solid var(--brand-color);
         outline-offset: 2px;
     }
+
+    .ember-grid {
+        background-image: radial-gradient(rgba(200, 164, 94, 0.16) 1px, transparent 1px);
+        background-size: 28px 28px;
+    }
+
+    .font-restaurant-editorial {
+        font-family: Georgia, 'Times New Roman', ui-serif, serif;
+        letter-spacing: -0.015em;
+    }
+
+    .restaurant-btn-primary {
+        background-color: var(--brand-color);
+        color: var(--brand-ink, #09090B);
+        transition: opacity 150ms ease, filter 150ms ease;
+    }
+
+    .restaurant-btn-primary:hover:not(:disabled) {
+        filter: brightness(1.06);
+    }
+
+    .restaurant-btn-primary:focus-visible {
+        outline: 2px solid var(--brand-color);
+        outline-offset: 2px;
+    }
 }

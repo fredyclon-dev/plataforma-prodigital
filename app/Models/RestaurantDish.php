@@ -35,6 +35,7 @@ class RestaurantDish extends Model
         'category_id',
         'name',
         'description',
+        'photo_path',
         'price',
         'allergens',
         'is_vegetarian',
