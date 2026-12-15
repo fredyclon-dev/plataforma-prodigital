@@ -48,15 +48,30 @@ class PublicCatalogController extends Controller
                 'Recogida en tienda',
             ];
 
+        $isB2B = $moduleKey === Module::KEY_DISTRIBUIDORA;
+
+        $galleryImages = collect($tenant->gallery_images ?? [])
+            ->filter(fn ($path) => is_string($path) && trim($path) !== '')
+            ->values()
+            ->all();
+
+        $whatsappUrl = $tenant->whatsappUrl(
+            $isB2B
+                ? sprintf('Hola %s, quiero consultar disponibilidad de stock o tramitar un pedido de reparto 24h.', $tenant->name)
+                : sprintf('Hola %s, quiero consultar disponibilidad de productos o hacer un pedido.', $tenant->name)
+        );
+
         return view('public.catalog', [
             'tenant' => $tenant,
             'moduleKey' => $moduleKey,
-            'isB2B' => $moduleKey === Module::KEY_DISTRIBUIDORA,
+            'isB2B' => $isB2B,
             'categories' => $categories,
             'products' => $products,
             'weeklyOffers' => $weeklyOffers,
             'deliverySlots' => $deliverySlots,
-            'storeRoute' => $moduleKey === Module::KEY_DISTRIBUIDORA
+            'galleryImages' => $galleryImages,
+            'whatsappUrl' => $whatsappUrl,
+            'storeRoute' => $isB2B
                 ? route('public.distribuidora.store', ['tenant' => $tenant->slug])
                 : route('public.latinos.store', ['tenant' => $tenant->slug]),
         ]);
@@ -80,6 +95,7 @@ class PublicCatalogController extends Controller
             'notes' => ['nullable', 'string', 'max:500'],
         ], [
             'items.required' => 'Añade al menos un producto al pedido.',
+            'items.*.quantity.min' => 'La cantidad de cada producto debe ser al menos 1.',
             'customer_name.required' => 'Indica tu nombre o razón social.',
             'customer_phone.required' => 'Indica un teléfono de contacto.',
             'delivery_zone.required' => 'Indica la dirección o zona de reparto en Mallorca.',
@@ -97,6 +113,16 @@ class PublicCatalogController extends Controller
             return back()
                 ->withInput()
                 ->withErrors(['items' => 'Alguno de los productos seleccionados no pertenece a este catálogo o no está disponible.']);
+        }
+
+        foreach ($validated['items'] as $row) {
+            /** @var CatalogProduct $product */
+            $product = $products->get((int) $row['product_id']);
+            if ($product->stock_qty <= 0) {
+                return back()
+                    ->withInput()
+                    ->withErrors(['items' => sprintf('El producto "%s" no tiene stock disponible en este momento.', $product->name)]);
+            }
         }
 
         $order = DB::transaction(function () use ($validated, $products, $moduleKey): CatalogOrder {
@@ -187,12 +213,15 @@ class PublicCatalogController extends Controller
 
         $whatsappUrl = $this->buildWhatsappUrl($tenant, $order);
 
+        $isB2B = $moduleKey === Module::KEY_DISTRIBUIDORA;
+
         return view('public.catalog-confirmation', [
             'tenant' => $tenant,
             'order' => $order,
             'moduleKey' => $moduleKey,
+            'isB2B' => $isB2B,
             'whatsappUrl' => $whatsappUrl,
-            'backUrl' => $moduleKey === Module::KEY_DISTRIBUIDORA
+            'backUrl' => $isB2B
                 ? route('public.distribuidora.show', ['tenant' => $tenant->slug])
                 : route('public.latinos.show', ['tenant' => $tenant->slug]),
         ]);
@@ -205,7 +234,8 @@ class PublicCatalogController extends Controller
 
     protected function buildWhatsappUrl(Tenant $tenant, CatalogOrder $order): string
     {
-        $digits = preg_replace('/\D+/', '', (string) ($tenant->phone ?? ''));
+        $rawPhone = $tenant->whatsapp_phone ?: $tenant->phone;
+        $digits = preg_replace('/\D+/', '', (string) ($rawPhone ?? ''));
         if ($digits !== '' && strlen($digits) === 9) {
             $digits = '34'.$digits;
         }

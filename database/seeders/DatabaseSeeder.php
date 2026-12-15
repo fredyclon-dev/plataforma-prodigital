@@ -317,7 +317,22 @@ class DatabaseSeeder extends Seeder
         $latinosOwner = User::updateOrCreate(['email' => 'mateo@colmadolatino.test'], ['name' => 'Mateo Ramírez', 'password' => Hash::make('Demo2026!'), 'is_superadmin' => false]);
         $colmado = Tenant::updateOrCreate(
             ['slug' => 'colmado-latino-palma'],
-            ['name' => 'Colmado Latino Palma', 'nif' => 'B16530111', 'email' => 'mateo@colmadolatino.test', 'phone' => '971 245 610', 'brand_color' => '#9A3412', 'status' => Tenant::STATUS_ACTIVE, 'is_demo' => true, 'stripe_customer_id' => 'cus_demo_colmado_latino', 'subscription_status' => 'active']
+            [
+                'name' => 'Colmado Latino Palma',
+                'nif' => 'B16530111',
+                'email' => 'mateo@colmadolatino.test',
+                'phone' => '971 245 610',
+                'brand_color' => '#C84B31',
+                'hero_title' => 'Auténticos productos latinos en Palma con pedido rápido por WhatsApp',
+                'hero_subtitle' => 'Harinas, quesos frescos, congelados, café de origen y salsas de despensa. Añade al carrito sin registro y confirma la entrega en Mallorca.',
+                'address' => 'Carrer de Pere Garau, 34 · Palma de Mallorca',
+                'opening_hours' => 'Lun–Sáb · 09:30 – 14:00 · 16:30 – 20:30',
+                'whatsapp_phone' => '661 440 610',
+                'status' => Tenant::STATUS_ACTIVE,
+                'is_demo' => true,
+                'stripe_customer_id' => 'cus_demo_colmado_latino',
+                'subscription_status' => 'active',
+            ]
         );
         $colmado->ensureCalendarToken();
         $colmado->users()->syncWithoutDetaching([$latinosOwner->getKey() => ['role' => 'owner']]);
@@ -334,6 +349,8 @@ class DatabaseSeeder extends Seeder
             $cafe = CatalogProduct::firstOrCreate(['sku' => 'LAT-CAF-500'], ['module_key' => Module::KEY_LATINOS, 'category_id' => $bebidas->getKey(), 'name' => 'Café Colombiano Tueste Medio', 'description' => 'Molido tradicional 100% arábica de origen.', 'unit_label' => 'Paquete 500 g', 'price' => 8.90, 'promo_price' => null, 'is_weekly_offer' => false, 'stock_qty' => 40, 'is_active' => true]);
             $queso = CatalogProduct::firstOrCreate(['sku' => 'LAT-QCO-400'], ['module_key' => Module::KEY_LATINOS, 'category_id' => $frescos->getKey(), 'name' => 'Queso Costeño Fresco', 'description' => 'Elaboración artesanal en bloque para rallar o freír.', 'unit_label' => 'Pieza 400 g', 'price' => 6.20, 'promo_price' => 5.50, 'is_weekly_offer' => true, 'stock_qty' => 28, 'is_active' => true]);
             CatalogProduct::firstOrCreate(['sku' => 'LAT-PAN-500'], ['module_key' => Module::KEY_LATINOS, 'category_id' => $harinas->getKey(), 'name' => 'Panela Granulada Artesanal', 'description' => 'Azúcar de caña sin refinar.', 'unit_label' => 'Bolsa 500 g', 'price' => 3.10, 'promo_price' => null, 'is_weekly_offer' => false, 'stock_qty' => 45, 'is_active' => true]);
+            CatalogProduct::firstOrCreate(['sku' => 'LAT-TEQ-12'], ['module_key' => Module::KEY_LATINOS, 'category_id' => $frescos->getKey(), 'name' => 'Tequeños de Queso Artesanales', 'description' => 'Bandeja congelada lista para freír u hornear.', 'unit_label' => 'Bandeja 12 uds', 'price' => 7.90, 'promo_price' => 6.95, 'is_weekly_offer' => true, 'stock_qty' => 32, 'is_active' => true]);
+            CatalogProduct::firstOrCreate(['sku' => 'LAT-AJI-290'], ['module_key' => Module::KEY_LATINOS, 'category_id' => $harinas->getKey(), 'name' => 'Pasta de Ají Amarillo Peruano', 'description' => 'Base aromática para causa limeña, ají de gallina y salsas.', 'unit_label' => 'Frasco 290 g', 'price' => 4.20, 'promo_price' => null, 'is_weekly_offer' => false, 'stock_qty' => 38, 'is_active' => true]);
 
             $cust = Customer::firstOrCreate(['phone' => '661 440 201'], ['name' => 'Camila Torres', 'email' => 'camila.torres@ejemplo.es']);
             $order = CatalogOrder::firstOrCreate(['order_code' => 'PDL-PLM001'], ['module_key' => Module::KEY_LATINOS, 'customer_id' => $cust->getKey(), 'delivery_zone' => 'Palma · Pere Garau', 'delivery_slot' => 'Tarde (16:30 - 20:30)', 'subtotal' => 17.35, 'total' => 17.35, 'status' => CatalogOrder::STATUS_CONFIRMED]);
@@ -349,7 +366,22 @@ class DatabaseSeeder extends Seeder
         $distOwner = User::updateOrCreate(['email' => 'rafa@distbaleares.test'], ['name' => 'Rafa Obrador', 'password' => Hash::make('Demo2026!'), 'is_superadmin' => false]);
         $dist = Tenant::updateOrCreate(
             ['slug' => 'distribuciones-baleares'],
-            ['name' => 'Distribuciones Baleares 24h', 'nif' => 'B16530222', 'email' => 'rafa@distbaleares.test', 'phone' => '971 431 900', 'brand_color' => '#1E3A5F', 'status' => Tenant::STATUS_ACTIVE, 'is_demo' => true, 'stripe_customer_id' => 'cus_demo_dist_baleares', 'subscription_status' => 'active']
+            [
+                'name' => 'Distribuciones Baleares 24h',
+                'nif' => 'B16530222',
+                'email' => 'rafa@distbaleares.test',
+                'phone' => '971 431 900',
+                'brand_color' => '#EA580C',
+                'hero_title' => 'Suministros para hostelería y comercio con reparto 24h en Mallorca',
+                'hero_subtitle' => 'Consulta stock real en almacén, aprovecha las ofertas de la semana y tramita tu pedido sin registro con confirmación por WhatsApp.',
+                'address' => 'Polígono Son Castelló · C/ Gremi Fusters, 22 · Palma',
+                'opening_hours' => 'Lun–Sáb · 07:30 – 19:00 · Reparto 24h Mallorca',
+                'whatsapp_phone' => '670 800 900',
+                'status' => Tenant::STATUS_ACTIVE,
+                'is_demo' => true,
+                'stripe_customer_id' => 'cus_demo_dist_baleares',
+                'subscription_status' => 'active',
+            ]
         );
         $dist->ensureCalendarToken();
         $dist->users()->syncWithoutDetaching([$distOwner->getKey() => ['role' => 'owner']]);
@@ -360,10 +392,14 @@ class DatabaseSeeder extends Seeder
             Contract::updateOrCreate(['external_id' => 'ys_demo_dist_001'], ['tenant_id' => $dist->getKey(), 'provider' => 'yousign', 'status' => Contract::STATUS_SIGNED, 'signed_at' => now()->subDays(5), 'pdf_url' => url('/storage/contracts/ys_demo_dist_001.pdf')]);
             $bebidasHost = CatalogCategory::firstOrCreate(['module_key' => Module::KEY_DISTRIBUIDORA, 'name' => 'Bebidas Hostelería'], ['sort_order' => 1, 'is_active' => true]);
             $aceites = CatalogCategory::firstOrCreate(['module_key' => Module::KEY_DISTRIBUIDORA, 'name' => 'Aceites y Conservas'], ['sort_order' => 2, 'is_active' => true]);
+            $envases = CatalogCategory::firstOrCreate(['module_key' => Module::KEY_DISTRIBUIDORA, 'name' => 'Envases y Limpieza'], ['sort_order' => 3, 'is_active' => true]);
 
             $agua = CatalogProduct::firstOrCreate(['sku' => 'DIS-AGU-24'], ['module_key' => Module::KEY_DISTRIBUIDORA, 'category_id' => $bebidasHost->getKey(), 'name' => 'Agua Mineral Vidrio 500ml', 'description' => 'Formato retornable para restauración y hoteles.', 'unit_label' => 'Caja 24 uds', 'price' => 16.80, 'promo_price' => 14.90, 'is_weekly_offer' => true, 'stock_qty' => 120, 'is_active' => true]);
             $aove = CatalogProduct::firstOrCreate(['sku' => 'DIS-AOVE-5L'], ['module_key' => Module::KEY_DISTRIBUIDORA, 'category_id' => $aceites->getKey(), 'name' => 'Aceite Oliva Virgen Extra Mallorca', 'description' => 'Garrafa profesional cocina fría y acabados.', 'unit_label' => 'Garrafa 5 L', 'price' => 46.00, 'promo_price' => 41.50, 'is_weekly_offer' => true, 'stock_qty' => 35, 'is_active' => true]);
             CatalogProduct::firstOrCreate(['sku' => 'DIS-TON-24'], ['module_key' => Module::KEY_DISTRIBUIDORA, 'category_id' => $bebidasHost->getKey(), 'name' => 'Tónica Premium Mixer 200ml', 'description' => 'Pack profesional de barra.', 'unit_label' => 'Caja 24 uds', 'price' => 22.40, 'promo_price' => null, 'is_weekly_offer' => false, 'stock_qty' => 54, 'is_active' => true]);
+            CatalogProduct::firstOrCreate(['sku' => 'DIS-SRV-4000'], ['module_key' => Module::KEY_DISTRIBUIDORA, 'category_id' => $envases->getKey(), 'name' => 'Servilletas Bar 20x20 2 Capas', 'description' => 'Celulosa blanca de alta absorción para cafeterías y bares.', 'unit_label' => 'Caja 4.000 uds', 'price' => 29.90, 'promo_price' => 25.90, 'is_weekly_offer' => true, 'stock_qty' => 48, 'is_active' => true]);
+            CatalogProduct::firstOrCreate(['sku' => 'DIS-DES-5L'], ['module_key' => Module::KEY_DISTRIBUIDORA, 'category_id' => $envases->getKey(), 'name' => 'Desengrasante Profesional Planchas', 'description' => 'Fórmula concentrada de uso alimentario para cocinas industriales.', 'unit_label' => 'Garrafa 5 L', 'price' => 18.50, 'promo_price' => null, 'is_weekly_offer' => false, 'stock_qty' => 62, 'is_active' => true]);
+            CatalogProduct::firstOrCreate(['sku' => 'DIS-VAS-500'], ['module_key' => Module::KEY_DISTRIBUIDORA, 'category_id' => $envases->getKey(), 'name' => 'Vasos Café Take-Away Kraft 8oz', 'description' => 'Cartón doble pared reciclable con tapa opcional.', 'unit_label' => 'Pack 500 uds', 'price' => 34.00, 'promo_price' => null, 'is_weekly_offer' => false, 'stock_qty' => 24, 'is_active' => true]);
 
             $cust = Customer::firstOrCreate(['phone' => '670 800 310'], ['name' => 'Hotel Boutique Es Born', 'email' => 'compras@esborn.test']);
             $order = CatalogOrder::firstOrCreate(['order_code' => 'PDD-MRX001'], ['module_key' => Module::KEY_DISTRIBUIDORA, 'customer_id' => $cust->getKey(), 'delivery_zone' => 'Palma · Casco Antiguo', 'delivery_slot' => 'Reparto 24h · Mañana (08:30 - 13:30)', 'subtotal' => 157.50, 'total' => 157.50, 'status' => CatalogOrder::STATUS_PREPARING]);
