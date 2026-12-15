@@ -1,0 +1,84 @@
+/* Brasa & Mar Palma — Negro carbón, blanco hueso y dorado suave */
+
+:root {
+  --charcoal-950: #0d0d0f;
+  --charcoal-900: #141417;
+  --charcoal-800: #1e1e22;
+  --bone-50: #faf8f3;
+  --bone-100: #f2ede2;
+  --gold-400: #dfc184;
+  --gold-500: #c8a45e;
+  --gold-600: #a6823f;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+.font-editorial {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.ember-grid {
+  background-image: radial-gradient(rgba(200, 164, 94, 0.14) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes fadeSoft {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-soft {
+  animation: fadeSoft 0.22s ease-out both;
+}
+
+@keyframes pulseSoft {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.6;
+  }
+}
+
+.pulse-soft {
+  animation: pulseSoft 1.9s ease-in-out infinite;
+}
+
+/* Impresión limpia exclusiva de la tarjeta QR de mesa */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #qrPrintCard,
+  #qrPrintCard * {
+    visibility: visible;
+  }
+  #qrPrintCard {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: 340px;
+    height: fit-content;
+    border: 2px solid #c8a45e !important;
+    box-shadow: none !important;
+  }
+}

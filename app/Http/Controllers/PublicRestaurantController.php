@@ -36,12 +36,23 @@ class PublicRestaurantController extends Controller
             ->with(['dishes' => fn ($q) => $q->where('is_available', true)->orderBy('name')])
             ->get();
 
+        $galleryImages = collect($tenant->gallery_images ?? [])
+            ->filter(fn ($path) => is_string($path) && trim($path) !== '')
+            ->values()
+            ->all();
+
+        $whatsappUrl = $tenant->whatsappUrl(
+            sprintf('Hola %s, quiero consultar disponibilidad o información sobre la carta y reservas.', $tenant->name)
+        );
+
         return view('public.restaurante', [
             'tenant' => $tenant,
             'categories' => $categories,
             'allergens' => RestaurantDish::ALLERGENS,
             'zonePreferences' => RestaurantReservation::ZONE_PREFERENCES,
             'dates' => $this->buildAvailableDates(),
+            'galleryImages' => $galleryImages,
+            'whatsappUrl' => $whatsappUrl,
         ]);
     }
 
@@ -149,10 +160,27 @@ class PublicRestaurantController extends Controller
 
         $event = $calendarService->eventFromRestaurantReservation($tenant, $reservation);
 
+        $zoneLabel = RestaurantReservation::ZONE_PREFERENCES[$reservation->zone_preference] ?? $reservation->zone_preference;
+
+        $whatsappMessage = sprintf(
+            "Confirmación de reserva en %s\nFecha: %s · %s h\nComensales: %d personas (%s)%s\nTitular: %s\nCódigo: %s%s%s",
+            $tenant->name,
+            $reservation->date->format('d/m/Y'),
+            substr((string) $reservation->time_slot, 0, 5),
+            $reservation->party_size,
+            $zoneLabel,
+            $reservation->table ? "\nMesa asignada: ".$reservation->table->name : '',
+            $reservation->customer->name,
+            $reservation->booking_code,
+            $reservation->notes ? "\nNotas/Alergias: ".$reservation->notes : '',
+            $tenant->address ? "\nDirección: ".$tenant->address : ''
+        );
+
         return view('public.restaurante-confirmation', [
             'tenant' => $tenant,
             'reservation' => $reservation,
             'googleCalendarUrl' => $calendarService->buildGoogleCalendarUrl($event),
+            'whatsappConfirmUrl' => $tenant->whatsappUrl($whatsappMessage),
             'icsDownloadUrl' => route('calendar.event.download', [
                 'tenant' => $tenant->slug,
                 'module' => Module::KEY_RESTAURANTE,

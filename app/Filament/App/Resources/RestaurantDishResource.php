@@ -56,6 +56,13 @@ class RestaurantDishResource extends Resource
                             ->label('Descripción breve')
                             ->rows(2)
                             ->columnSpanFull(),
+                        Forms\Components\FileUpload::make('photo_path')
+                            ->label('Fotografía del plato')
+                            ->image()
+                            ->directory('restaurant-dishes')
+                            ->disk('public')
+                            ->helperText('Opcional. Se mostrará junto al plato en la carta digital QR.')
+                            ->columnSpanFull(),
                         Forms\Components\TextInput::make('price')
                             ->label('Precio (EUR)')
                             ->numeric()
@@ -82,6 +89,11 @@ class RestaurantDishResource extends Resource
     {
         return $table
             ->columns([
+                Tables\Columns\ImageColumn::make('photo_path')
+                    ->label('')
+                    ->disk('public')
+                    ->square()
+                    ->defaultImageUrl(''),
                 Tables\Columns\TextColumn::make('category.name')
                     ->label('Categoría')
                     ->badge()
