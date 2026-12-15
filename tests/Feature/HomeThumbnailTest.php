@@ -15,6 +15,9 @@ class HomeThumbnailTest extends TestCase
         Tenant::create([
             'name' => 'Negocio con foto',
             'slug' => 'negocio-con-foto',
+            'email' => 'con-foto@example.test',
+            'nif' => 'B10000001',
+            'phone' => '971000001',
             'brand_color' => '#123456',
             'status' => Tenant::STATUS_ACTIVE,
             'is_demo' => true,
@@ -32,6 +35,9 @@ class HomeThumbnailTest extends TestCase
         Tenant::create([
             'name' => 'Negocio sin foto',
             'slug' => 'negocio-sin-foto',
+            'email' => 'sin-foto@example.test',
+            'nif' => 'B10000002',
+            'phone' => '971000002',
             'brand_color' => '#654321',
             'status' => Tenant::STATUS_ACTIVE,
             'is_demo' => true,
