@@ -147,4 +147,31 @@
         outline: 2px solid var(--brand-color);
         outline-offset: 2px;
     }
+
+    .warm-pattern {
+        background-image: radial-gradient(rgba(200, 75, 49, 0.11) 1px, transparent 1px);
+        background-size: 24px 24px;
+    }
+
+    .corp-grid {
+        background-image:
+            linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+        background-size: 36px 36px;
+    }
+
+    .catalog-btn-primary {
+        background-color: var(--brand-color);
+        color: var(--brand-ink, #FFFFFF);
+        transition: opacity 150ms ease, filter 150ms ease;
+    }
+
+    .catalog-btn-primary:hover:not(:disabled) {
+        filter: brightness(1.06);
+    }
+
+    .catalog-btn-primary:focus-visible {
+        outline: 2px solid var(--brand-color);
+        outline-offset: 2px;
+    }
 }

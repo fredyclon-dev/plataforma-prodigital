@@ -21,6 +21,7 @@ class CatalogProduct extends Model
         'name',
         'sku',
         'description',
+        'photo_path',
         'unit_label',
         'price',
         'promo_price',
