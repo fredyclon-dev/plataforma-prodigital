@@ -29,11 +29,22 @@ class PublicCourtController extends Controller
             ->orderBy('name')
             ->get();
 
+        $galleryImages = collect($tenant->gallery_images ?? [])
+            ->filter(fn ($path) => is_string($path) && trim($path) !== '')
+            ->values()
+            ->all();
+
+        $whatsappUrl = $tenant->whatsappUrl(
+            "Hola {$tenant->name}, me gustaría consultar disponibilidad para reservar una pista."
+        );
+
         return view('public.pistas', [
             'tenant' => $tenant,
             'courts' => $courts,
             'sportTypes' => SportsCourt::SPORT_TYPES,
             'dates' => $this->buildAvailableDates(),
+            'galleryImages' => $galleryImages,
+            'whatsappUrl' => $whatsappUrl,
         ]);
     }
 
@@ -155,6 +166,16 @@ class PublicCourtController extends Controller
 
         $event = $calendarService->eventFromCourtBooking($tenant, $booking);
 
+        $whatsappMessage = implode("\n", array_filter([
+            "Hola {$tenant->name}, confirmo mi reserva de pista:",
+            "- Código: {$booking->booking_code}",
+            "- Pista: {$booking->court->name}",
+            '- Fecha: '.$booking->date->format('d/m/Y'),
+            '- Horario: '.substr((string) $booking->start_time, 0, 5).' - '.substr((string) $booking->end_time, 0, 5),
+            '- Importe: '.number_format((float) $booking->total_price, 2, ',', '.').' €',
+            "- Titular: {$booking->customer->name} ({$booking->customer->phone})",
+        ]));
+
         return view('public.pistas-confirmation', [
             'tenant' => $tenant,
             'booking' => $booking,
@@ -164,6 +185,7 @@ class PublicCourtController extends Controller
                 'module' => Module::KEY_PISTAS,
                 'bookingCode' => $booking->booking_code,
             ]),
+            'whatsappConfirmUrl' => $tenant->whatsappUrl($whatsappMessage),
         ]);
     }
 

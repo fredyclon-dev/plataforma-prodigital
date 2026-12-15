@@ -29,6 +29,7 @@ class SportsCourt extends Model
         'name',
         'sport_type',
         'surface',
+        'photo_path',
         'hourly_rate',
         'is_covered',
         'is_active',
