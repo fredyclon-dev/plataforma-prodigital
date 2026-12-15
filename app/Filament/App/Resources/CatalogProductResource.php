@@ -96,6 +96,13 @@ class CatalogProductResource extends Resource
                             ->label('Descripción')
                             ->rows(2)
                             ->columnSpanFull(),
+                        Forms\Components\FileUpload::make('photo_path')
+                            ->label('Fotografía del producto')
+                            ->image()
+                            ->directory('catalog-products')
+                            ->disk('public')
+                            ->helperText('Opcional. Se mostrará junto al artículo en el catálogo público.')
+                            ->columnSpanFull(),
                         Forms\Components\Toggle::make('is_weekly_offer')
                             ->label('Destacar en Ofertas de la semana'),
                         Forms\Components\Toggle::make('is_active')
@@ -109,6 +116,11 @@ class CatalogProductResource extends Resource
     {
         return $table
             ->columns([
+                Tables\Columns\ImageColumn::make('photo_path')
+                    ->label('')
+                    ->disk('public')
+                    ->square()
+                    ->defaultImageUrl(''),
                 Tables\Columns\TextColumn::make('name')
                     ->label('Producto')
                     ->description(fn (CatalogProduct $record): string => trim(($record->unit_label ?? '').($record->sku ? ' · '.$record->sku : '')))
