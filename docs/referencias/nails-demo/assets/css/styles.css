@@ -1,0 +1,68 @@
+/* Atelier Nails Palma — Estética blanco crema, rosa empolvado (nude) y dorado champán */
+
+:root {
+  --cream-50: #fdfbf7;
+  --cream-100: #f7f1e9;
+  --nude-100: #f8ebe8;
+  --nude-200: #ebd1cb;
+  --nude-400: #d1968c;
+  --nude-600: #a86b61;
+  --champagne-400: #d5b47d;
+  --champagne-500: #c29b5f;
+  --champagne-600: #a47e45;
+  --espresso-900: #2c2224;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+.font-editorial {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+/* Textura delicada en el hero */
+.silk-dots {
+  background-image: radial-gradient(rgba(194, 155, 95, 0.18) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+/* Scrollbar discreta para el selector horizontal de días */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes fadeInSoft {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-soft {
+  animation: fadeInSoft 0.25s ease-out both;
+}
+
+@keyframes pulseChampagne {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.6;
+  }
+}
+
+.pulse-champagne {
+  animation: pulseChampagne 2s ease-in-out infinite;
+}
