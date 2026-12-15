@@ -34,12 +34,23 @@ class PublicNailsController extends Controller
             ->orderBy('name')
             ->get();
 
+        $galleryImages = collect($tenant->gallery_images ?? [])
+            ->filter(fn ($path) => is_string($path) && trim($path) !== '')
+            ->values()
+            ->all();
+
+        $whatsappUrl = $tenant->whatsappUrl(
+            sprintf('Hola %s, quiero consultar disponibilidad para reservar cita.', $tenant->name)
+        );
+
         return view('public.nails', [
             'tenant' => $tenant,
             'services' => $services,
             'specialists' => $specialists,
             'categories' => NailService::CATEGORIES,
             'dates' => $this->buildAvailableDates(),
+            'galleryImages' => $galleryImages,
+            'whatsappUrl' => $whatsappUrl,
         ]);
     }
 
@@ -174,10 +185,25 @@ class PublicNailsController extends Controller
 
         $event = $calendarService->eventFromNailAppointment($tenant, $appointment);
 
+        $whatsappMessage = sprintf(
+            "Confirmación de cita en %s\nTratamiento: %s (%d min)\nEspecialista: %s\nFecha: %s · %s - %s\nCódigo: %s%s%s",
+            $tenant->name,
+            $appointment->service->name,
+            $appointment->service->duration_minutes,
+            $appointment->specialist->name,
+            $appointment->date->format('d/m/Y'),
+            substr((string) $appointment->start_time, 0, 5),
+            substr((string) $appointment->end_time, 0, 5),
+            $appointment->booking_code,
+            $appointment->notes ? "\nPreferencias: ".$appointment->notes : '',
+            $tenant->address ? "\nDirección: ".$tenant->address : ''
+        );
+
         return view('public.nails-confirmation', [
             'tenant' => $tenant,
             'appointment' => $appointment,
             'googleCalendarUrl' => $calendarService->buildGoogleCalendarUrl($event),
+            'whatsappConfirmUrl' => $tenant->whatsappUrl($whatsappMessage),
             'icsDownloadUrl' => route('calendar.event.download', [
                 'tenant' => $tenant->slug,
                 'module' => Module::KEY_NAILS,
