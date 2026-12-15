@@ -1,0 +1,73 @@
+/* Baleares Barber Club — Estilos negro mate, gris oscuro y cobre envejecido */
+
+:root {
+  --matte-950: #09090b;
+  --matte-900: #111114;
+  --matte-800: #19191e;
+  --matte-700: #25252d;
+  --copper-400: #dfa76a;
+  --copper-500: #c88a4b;
+  --copper-600: #a66c31;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+.font-serif-display {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+/* Textura geométrica sutil en el hero */
+.barber-grid {
+  background-image:
+    radial-gradient(rgba(200, 138, 75, 0.12) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Ocultar scrollbar en selector horizontal de fechas */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Animación de entrada de pasos */
+@keyframes fadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-slide {
+  animation: fadeSlide 0.25s ease-out both;
+}
+
+/* Pulso indicador en vivo */
+@keyframes pulseGold {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.6;
+  }
+}
+
+.pulse-gold {
+  animation: pulseGold 1.9s ease-in-out infinite;
+}
+
+/* Colorscheme oscuro para el datepicker nativo */
+input[type="date"] {
+  color-scheme: dark;
+}

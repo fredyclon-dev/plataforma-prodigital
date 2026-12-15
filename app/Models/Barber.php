@@ -15,6 +15,7 @@ class Barber extends Model
         'tenant_id',
         'name',
         'specialty',
+        'photo_path',
         'is_active',
     ];
 

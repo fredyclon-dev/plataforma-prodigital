@@ -37,11 +37,22 @@ class PublicBookingController extends Controller
 
         $dates = $this->buildAvailableDates();
 
+        $galleryImages = collect($tenant->gallery_images ?? [])
+            ->filter(fn ($path) => is_string($path) && trim($path) !== '')
+            ->values()
+            ->all();
+
+        $whatsappUrl = $tenant->whatsappUrl(
+            sprintf('Hola %s, quiero consultar disponibilidad para reservar cita.', $tenant->name)
+        );
+
         return view('public.booking', [
             'tenant' => $tenant,
             'services' => $services,
             'barbers' => $barbers,
             'dates' => $dates,
+            'galleryImages' => $galleryImages,
+            'whatsappUrl' => $whatsappUrl,
         ]);
     }
 
@@ -180,10 +191,24 @@ class PublicBookingController extends Controller
 
         $event = $calendarService->eventFromBarberAppointment($tenant, $appointment);
 
+        $whatsappMessage = sprintf(
+            "Confirmación de cita en %s\nServicio: %s (%d min)\nBarbero: %s\nFecha: %s · %s - %s\nCódigo: %s%s",
+            $tenant->name,
+            $appointment->service->name,
+            $appointment->service->duration_minutes,
+            $appointment->barber->name,
+            $appointment->date->format('d/m/Y'),
+            substr((string) $appointment->start_time, 0, 5),
+            substr((string) $appointment->end_time, 0, 5),
+            $appointment->booking_code,
+            $tenant->address ? "\nDirección: ".$tenant->address : ''
+        );
+
         return view('public.booking-confirmation', [
             'tenant' => $tenant,
             'appointment' => $appointment,
             'googleCalendarUrl' => $calendarService->buildGoogleCalendarUrl($event),
+            'whatsappConfirmUrl' => $tenant->whatsappUrl($whatsappMessage),
             'icsDownloadUrl' => route('calendar.event.download', [
                 'tenant' => $tenant->slug,
                 'module' => Module::KEY_BARBERIA,
