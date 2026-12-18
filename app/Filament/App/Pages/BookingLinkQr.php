@@ -10,6 +10,7 @@ use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
 use Filament\Facades\Filament;
 use Filament\Pages\Page;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Enlace público de reservas, QR descargable y flyer imprimible para el negocio.
@@ -71,6 +72,32 @@ class BookingLinkQr extends Page
         // Tamaño grande para que la descarga en PNG tenga buena resolución.
         $renderer = new ImageRenderer(new RendererStyle(1024, 4), new SvgImageBackEnd());
         $this->qrSvg = (new Writer($renderer))->writeString($this->bookingUrl);
+    }
+
+    public function downloadSvg(): ?StreamedResponse
+    {
+        $tenant = Filament::getTenant();
+
+        if (! $tenant instanceof Tenant || ! $tenant->hasAnyActiveModule(Module::BOOKING_MODULE_KEYS)) {
+            abort(403);
+        }
+
+        $url = $this->resolveBookingUrl($tenant);
+
+        if ($url === '') {
+            return null;
+        }
+
+        $renderer = new ImageRenderer(new RendererStyle(1024, 4), new SvgImageBackEnd());
+        $svg = (new Writer($renderer))->writeString($url);
+
+        return response()->streamDownload(
+            static function () use ($svg): void {
+                echo $svg;
+            },
+            "qr-reservas-{$tenant->slug}.svg",
+            ['Content-Type' => 'image/svg+xml; charset=utf-8']
+        );
     }
 
     private function resolveBookingUrl(Tenant $tenant): string

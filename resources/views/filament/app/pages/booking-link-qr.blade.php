@@ -60,9 +60,14 @@
                     {!! $qrSvg !!}
                 </div>
                 <div class="space-y-3">
-                    <x-filament::button type="button" color="primary" onclick="downloadBookingQrPng()">
-                        Descargar QR en PNG
-                    </x-filament::button>
+                    <div class="flex flex-wrap gap-2">
+                        <x-filament::button type="button" color="primary" onclick="downloadBookingQrPng()">
+                            Descargar QR en PNG
+                        </x-filament::button>
+                        <x-filament::button type="button" color="gray" outlined wire:click="downloadSvg">
+                            Descargar QR en SVG
+                        </x-filament::button>
+                    </div>
                     <p class="text-xs text-gray-500 break-all font-mono">{{ $bookingUrl }}</p>
                 </div>
             </div>
@@ -123,4 +128,4 @@
             }
         </script>
     @endif
-</x-filament::page>
+</x-filament-panels::page>
