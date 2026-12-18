@@ -23,8 +23,8 @@
 - **Actualización menor en `/registro`:** Aceptar el parámetro opcional `?module={key}` para preseleccionar automáticamente el módulo elegido desde el catálogo comercial.
 
 ## 3. Seeders y Pruebas Automatizadas Obligatorias
-- Crear 1 usuario comercial de prueba en `DatabaseSeeder`:
-  - `comercial@prodigitalmallorca.com` / `Ventas2026!` (`is_sales = true`, `is_superadmin = false`).
+- Crear 1 usuario comercial de prueba en `DemoSeeder` (solo `local`/`staging`):
+  - `comercial@prodigitalmallorca.com` (`is_sales = true`, `is_superadmin = false`, contraseña vía variable de entorno).
 - Garantizar que los 8 sectores tengan su respectivo tenant demo (`is_demo = true`) activo para que todos los enlaces de la revista funcionen en vivo.
 - Crear `tests/Feature/SalesModuleTest.php` verificando:
   1. Un usuario `is_sales` accede a `/ventas` (`200 OK`) y ve los 8 sectores demo.
