@@ -301,18 +301,11 @@
                 <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">Galería del salón</h2>
             </div>
 
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
-                @foreach ($galleryImages as $idx => $imagePath)
-                    <figure class="rounded-lg overflow-hidden border border-white/10 bg-matte-900 aspect-square">
-                        <img
-                            src="{{ asset('storage/' . $imagePath) }}"
-                            alt="Trabajo realizado en {{ $tenant->name }} ({{ $idx + 1 }})"
-                            loading="lazy"
-                            class="w-full h-full object-cover"
-                        >
-                    </figure>
-                @endforeach
-            </div>
+            <x-public-gallery-lightbox
+                :images="$galleryImages"
+                :alt-prefix="'Trabajo realizado en ' . $tenant->name"
+                figure-class="rounded-lg overflow-hidden border border-white/10 bg-matte-900 aspect-square"
+            />
         </section>
     @endif
 

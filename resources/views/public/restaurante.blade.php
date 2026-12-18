@@ -432,18 +432,11 @@
                 <h2 class="font-restaurant-editorial text-3xl sm:text-4xl font-bold text-charcoal-900 mt-1">Galería del restaurante</h2>
             </div>
 
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
-                @foreach ($galleryImages as $idx => $imagePath)
-                    <figure class="rounded-2xl overflow-hidden border border-bone-200 bg-bone-100 aspect-square">
-                        <img
-                            src="{{ asset('storage/' . $imagePath) }}"
-                            alt="Ambiente y cocina de {{ $tenant->name }} ({{ $idx + 1 }})"
-                            loading="lazy"
-                            class="w-full h-full object-cover"
-                        >
-                    </figure>
-                @endforeach
-            </div>
+            <x-public-gallery-lightbox
+                :images="$galleryImages"
+                :alt-prefix="'Ambiente y cocina de ' . $tenant->name"
+                figure-class="rounded-2xl overflow-hidden border border-bone-200 bg-bone-100 aspect-square"
+            />
         </section>
     @endif
 
