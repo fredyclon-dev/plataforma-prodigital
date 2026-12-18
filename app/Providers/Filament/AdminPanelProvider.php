@@ -26,6 +26,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->passwordReset()
             ->brandName('ProDigital Admin')
             ->colors([
                 'primary' => Color::hex('#1B4332'),

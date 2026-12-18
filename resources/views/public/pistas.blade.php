@@ -616,17 +616,12 @@
                         Nuestras pistas e instalaciones
                     </h2>
                 </div>
-                <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    @foreach ($galleryImages as $index => $imagePath)
-                        <div class="aspect-[4/3] rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-sm">
-                            <img
-                                src="{{ asset('storage/' . $imagePath) }}"
-                                alt="{{ $tenant->name }} · Imagen {{ $index + 1 }}"
-                                class="w-full h-full object-cover"
-                            >
-                        </div>
-                    @endforeach
-                </div>
+                <x-public-gallery-lightbox
+                    :images="$galleryImages"
+                    :alt-prefix="$tenant->name . ' · Imagen'"
+                    grid-class="grid grid-cols-2 md:grid-cols-3 gap-4"
+                    figure-class="aspect-[4/3] rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-sm"
+                />
             </section>
         @endif
 
