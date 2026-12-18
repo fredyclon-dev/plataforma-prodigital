@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Contract;
 use App\Models\Module;
+use App\Models\StripeEvent;
 use App\Models\Tenant;
 use App\Models\TenantModule;
 use App\Services\Billing\StripeWebhookService;
@@ -161,5 +162,78 @@ class OnboardingAndWebhookTest extends TestCase
             ],
             $payload
         )->assertStatus(400);
+    }
+
+    public function test_stripe_webhook_ignores_duplicate_event_id_idempotently(): void
+    {
+        $tenant = Tenant::create([
+            'name' => 'Barbería Idempotente',
+            'slug' => 'barberia-idempotente',
+            'email' => 'idempotente@ejemplo.test',
+            'status' => Tenant::STATUS_PENDING,
+        ]);
+
+        $webhookService = app(StripeWebhookService::class);
+        $payload = json_encode([
+            'id' => 'evt_idempotent_dup_001',
+            'object' => 'event',
+            'type' => 'checkout.session.completed',
+            'data' => [
+                'object' => [
+                    'id' => 'cs_dup_001',
+                    'object' => 'checkout.session',
+                    'customer' => 'cus_dup_001',
+                    'metadata' => [
+                        'tenant_id' => (string) $tenant->getKey(),
+                        'module_key' => Module::KEY_BARBERIA,
+                    ],
+                ],
+            ],
+        ], JSON_THROW_ON_ERROR);
+
+        $signature = $webhookService->signPayload($payload);
+
+        // 1er envío: procesa y activa el negocio
+        $this->call(
+            'POST',
+            '/api/webhooks/stripe',
+            [],
+            [],
+            [],
+            [
+                'HTTP_STRIPE_SIGNATURE' => $signature,
+                'CONTENT_TYPE' => 'application/json',
+            ],
+            $payload
+        )->assertOk()->assertJsonPath('result.action', 'activated');
+
+        $tenant->refresh();
+        $this->assertSame(Tenant::STATUS_ACTIVE, $tenant->status);
+        $this->assertTrue($tenant->hasActiveModule(Module::KEY_BARBERIA));
+        $this->assertSame(1, StripeEvent::where('event_id', 'evt_idempotent_dup_001')->count());
+
+        // Simulamos un cambio posterior de estado para confirmar que el reenvío no reprocesa el evento
+        $tenant->suspendAllModules();
+        $this->assertFalse($tenant->hasActiveModule(Module::KEY_BARBERIA));
+
+        // 2º envío del mismo evento: no falla, no reprocesa y deja el mismo estado
+        $this->call(
+            'POST',
+            '/api/webhooks/stripe',
+            [],
+            [],
+            [],
+            [
+                'HTTP_STRIPE_SIGNATURE' => $signature,
+                'CONTENT_TYPE' => 'application/json',
+            ],
+            $payload
+        )
+            ->assertOk()
+            ->assertJsonPath('result.action', 'already_processed')
+            ->assertJsonPath('result.duplicate', true);
+
+        $this->assertFalse($tenant->fresh()->hasActiveModule(Module::KEY_BARBERIA));
+        $this->assertSame(1, StripeEvent::where('event_id', 'evt_idempotent_dup_001')->count());
     }
 }

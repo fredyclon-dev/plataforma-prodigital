@@ -60,7 +60,7 @@
 
     @if (isset($demoTenants) && $demoTenants->isNotEmpty())
         <div class="mt-12 border-t border-[#E5E5E0] pt-8">
-            <p class="text-xs font-semibold uppercase tracking-[0.12em] text-[#57534E] mb-4">Negocios activos en entorno local</p>
+            <p class="text-xs font-semibold uppercase tracking-[0.12em] text-[#57534E] mb-4">Negocios en la plataforma</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 @foreach ($demoTenants as $demoTenant)
                     <a href="{{ $demoTenant->primaryPublicUrl() }}" class="editorial-card p-5 flex items-center justify-between gap-4 hover:border-[#121212] transition-colors duration-150">

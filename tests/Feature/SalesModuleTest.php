@@ -6,6 +6,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class SalesModuleTest extends TestCase
@@ -111,9 +112,13 @@ class SalesModuleTest extends TestCase
 
         // Login flow dedicado para usuario comercial
         auth()->logout();
+        $salesUser = User::where('email', 'comercial@prodigitalmallorca.com')->firstOrFail();
+        $temporarySecret = 'TestComercial#'.bin2hex(random_bytes(4));
+        $salesUser->update(['password' => Hash::make($temporarySecret)]);
+
         $this->post('/ventas/login', [
             'email' => 'comercial@prodigitalmallorca.com',
-            'password' => 'Ventas2026!',
+            'password' => $temporarySecret,
         ])->assertRedirect('/ventas');
     }
 
