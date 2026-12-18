@@ -174,6 +174,14 @@ Route::prefix('lim/{tenant:slug}')
             ->name('public.limpieza.confirmation');
     });
 
+// Navegación GET a rutas de cierre de sesión de paneles Filament -> redirigir al login del panel
+Route::get('/admin/logout', fn () => redirect()->route('filament.admin.auth.login'))
+    ->name('admin.logout.get');
+Route::get('/app/logout', fn () => redirect()->route('filament.app.auth.login'))
+    ->name('app.logout.get');
+Route::get('/app/{tenant}/logout', fn () => redirect()->route('filament.app.auth.login'))
+    ->name('app.tenant.logout.get');
+
 // Exportación CSV de Tesorería (UTF-8 BOM) aislada por tenant autenticado
 Route::get('/app/{tenant:slug}/tesoreria/exportar-csv', CashflowExportController::class)
     ->middleware('auth')
