@@ -207,8 +207,9 @@ class Tenant extends Model implements HasName
 
     public function ensureCalendarToken(): string
     {
-        if (empty($this->calendar_token)) {
-            $this->update(['calendar_token' => bin2hex(random_bytes(32))]);
+        if (trim((string) $this->calendar_token) === '') {
+            $token = bin2hex(random_bytes(32));
+            $this->forceFill(['calendar_token' => $token])->save();
         }
 
         return (string) $this->calendar_token;
