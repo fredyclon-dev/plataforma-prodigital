@@ -10,6 +10,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Validation\Rules\Unique;
 
 class TenantModuleResource extends Resource
 {
@@ -43,7 +44,16 @@ class TenantModuleResource extends Resource
                             ->relationship('module', 'name')
                             ->searchable()
                             ->preload()
-                            ->required(),
+                            ->required()
+                            ->unique(
+                                table: TenantModule::class,
+                                column: 'module_id',
+                                ignoreRecord: true,
+                                modifyRuleUsing: fn (Unique $rule, Forms\Get $get): Unique => $rule->where('tenant_id', $get('tenant_id'))
+                            )
+                            ->validationMessages([
+                                'unique' => 'Este negocio ya tiene asignado este módulo.',
+                            ]),
                         Forms\Components\Select::make('status')
                             ->label('Estado')
                             ->options([
