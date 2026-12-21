@@ -19,6 +19,15 @@ class CatalogOrder extends Model
     public const STATUS_DELIVERED = 'delivered';
     public const STATUS_CANCELLED = 'cancelled';
 
+    public const FULFILMENT_DELIVERY = 'delivery';
+    public const FULFILMENT_PICKUP = 'pickup';
+
+    /** @var array<string, string> */
+    public const FULFILMENTS = [
+        self::FULFILMENT_DELIVERY => 'Reparto a domicilio',
+        self::FULFILMENT_PICKUP => 'Recogida en tienda',
+    ];
+
     /** @var array<string, string> */
     public const STATUSES = [
         self::STATUS_PENDING => 'Pendiente',
@@ -35,10 +44,13 @@ class CatalogOrder extends Model
         'module_key',
         'customer_id',
         'order_code',
+        'fulfilment',
         'delivery_zone',
         'delivery_slot',
         'subtotal',
+        'delivery_fee',
         'total',
+        'payment_method',
         'status',
         'notes',
     ];
@@ -47,6 +59,7 @@ class CatalogOrder extends Model
     {
         return [
             'subtotal' => 'decimal:2',
+            'delivery_fee' => 'decimal:2',
             'total' => 'decimal:2',
         ];
     }
@@ -78,5 +91,19 @@ class CatalogOrder extends Model
     public function items(): HasMany
     {
         return $this->hasMany(CatalogOrderItem::class, 'order_id');
+    }
+
+    public function fulfilmentLabel(): string
+    {
+        return self::FULFILMENTS[$this->fulfilment ?? self::FULFILMENT_DELIVERY] ?? 'Reparto a domicilio';
+    }
+
+    public function paymentMethodLabel(): string
+    {
+        if (! $this->payment_method) {
+            return CatalogSetting::PAYMENT_METHODS[CatalogSetting::PAYMENT_EFECTIVO];
+        }
+
+        return CatalogSetting::PAYMENT_METHODS[$this->payment_method] ?? $this->payment_method;
     }
 }

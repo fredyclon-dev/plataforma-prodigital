@@ -86,12 +86,33 @@
     $openingHours = $tenant->opening_hours ?: ($isB2B
         ? 'Lun–Sáb · 07:30 – 19:00 · Reparto 24h'
         : 'Lun–Sáb · 09:30 – 14:00 · 16:30 – 20:30');
+
+    $deliveryEnabled = (bool) $catalogSettings->delivery_enabled;
+    $pickupEnabled = (bool) $catalogSettings->pickup_enabled;
+    $deliverySlotOptions = $catalogSettings->effectiveDeliverySlots();
+    $pickupLabel = $catalogSettings->effectivePickupLabel();
+    $deliveryFeeValue = $catalogSettings->delivery_fee !== null ? (float) $catalogSettings->delivery_fee : 0.0;
+    $freeDeliveryFromValue = $catalogSettings->free_delivery_from !== null ? (float) $catalogSettings->free_delivery_from : null;
+    $minOrderAmountValue = $catalogSettings->min_order_amount !== null ? (float) $catalogSettings->min_order_amount : null;
+
+    $defaultFulfilment = old('fulfilment');
+    if (! in_array($defaultFulfilment, [\App\Models\CatalogOrder::FULFILMENT_DELIVERY, \App\Models\CatalogOrder::FULFILMENT_PICKUP], true)) {
+        $defaultFulfilment = $deliveryEnabled
+            ? \App\Models\CatalogOrder::FULFILMENT_DELIVERY
+            : \App\Models\CatalogOrder::FULFILMENT_PICKUP;
+    }
 @endphp
 
 <div
     x-data="catalogStorefront({
         products: @js($productsPayload),
         hasValidationErrors: @js($errors->any()),
+        initialFulfilment: @js($defaultFulfilment),
+        deliveryEnabled: @js($deliveryEnabled),
+        pickupEnabled: @js($pickupEnabled),
+        deliveryFee: @js($deliveryFeeValue),
+        freeDeliveryFrom: @js($freeDeliveryFromValue),
+        minOrderAmount: @js($minOrderAmountValue),
     })"
     x-init="init()"
     class="pb-24 sm:pb-0"
@@ -547,6 +568,35 @@
                 <p class="text-xs sm:text-sm mt-1 {{ $isB2B ? 'text-slate-600' : 'text-cocoa-500' }}">
                     Sin cobro online: registramos tu pedido y te damos el enlace directo para confirmarlo por WhatsApp.
                 </p>
+
+                @if ($deliveryEnabled && ($deliveryFeeValue > 0 || $freeDeliveryFromValue !== null || ($minOrderAmountValue !== null && $minOrderAmountValue > 0)))
+                    <div class="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
+                        @if ($deliveryFeeValue > 0)
+                            <span class="inline-flex items-center px-3 py-1 rounded-full border {{ $isB2B ? 'bg-corp-50 border-blue-200 text-corp-900' : 'bg-sun-50 border-amber-200 text-cocoa-800' }}">
+                                Envío a domicilio: {{ number_format($deliveryFeeValue, 2, ',', '.') }} €
+                            </span>
+                        @else
+                            <span class="inline-flex items-center px-3 py-1 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-800">
+                                Envío a domicilio gratis
+                            </span>
+                        @endif
+                        @if ($freeDeliveryFromValue !== null && $deliveryFeeValue > 0)
+                            <span class="inline-flex items-center px-3 py-1 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-800">
+                                Envío gratis desde {{ number_format($freeDeliveryFromValue, 2, ',', '.') }} €
+                            </span>
+                        @endif
+                        @if ($minOrderAmountValue !== null && $minOrderAmountValue > 0)
+                            <span class="inline-flex items-center px-3 py-1 rounded-full border {{ $isB2B ? 'bg-slate-100 border-slate-200 text-slate-700' : 'bg-terracotta-50 border-terracotta-200 text-terracotta-800' }}">
+                                Pedido mínimo reparto: {{ number_format($minOrderAmountValue, 2, ',', '.') }} €
+                            </span>
+                        @endif
+                        @if ($pickupEnabled)
+                            <span class="inline-flex items-center px-3 py-1 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-800">
+                                {{ $pickupLabel }}: sin gastos ni mínimo
+                            </span>
+                        @endif
+                    </div>
+                @endif
             </div>
 
             <form method="POST" action="{{ $storeRoute }}">
@@ -562,6 +612,59 @@
                 <div class="grid lg:grid-cols-12 gap-7 items-start">
                     {{-- Columna izquierda: datos de contacto y entrega --}}
                     <div class="lg:col-span-7 min-w-0 space-y-5">
+                        {{-- Selector de forma de entrega --}}
+                        <div>
+                            <p class="block text-xs font-bold mb-2 {{ $isB2B ? 'text-slate-700' : 'text-cocoa-700' }}">Forma de entrega *</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                @if ($deliveryEnabled)
+                                    <label
+                                        class="flex items-start gap-3 rounded-xl border p-3.5 cursor-pointer transition-colors"
+                                        :class="fulfilment === 'delivery'
+                                            ? '{{ $isB2B ? 'border-corp-600 bg-corp-50/70' : 'border-terracotta-500 bg-terracotta-50/60' }}'
+                                            : '{{ $isB2B ? 'border-slate-200 bg-white' : 'border-amber-200 bg-white' }}'"
+                                    >
+                                        <input
+                                            type="radio"
+                                            name="fulfilment"
+                                            value="delivery"
+                                            x-model="fulfilment"
+                                            class="mt-0.5"
+                                        >
+                                        <span class="min-w-0">
+                                            <span class="block text-sm font-bold {{ $isB2B ? 'text-corp-950' : 'text-cocoa-900' }}">Reparto a domicilio</span>
+                                            <span class="block text-xs mt-0.5 {{ $isB2B ? 'text-slate-600' : 'text-cocoa-500' }}">
+                                                @if ($deliveryFeeValue > 0)
+                                                    {{ number_format($deliveryFeeValue, 2, ',', '.') }} €@if ($freeDeliveryFromValue !== null) · Gratis desde {{ number_format($freeDeliveryFromValue, 2, ',', '.') }} €@endif
+                                                @else
+                                                    Envío gratuito
+                                                @endif
+                                            </span>
+                                        </span>
+                                    </label>
+                                @endif
+                                @if ($pickupEnabled)
+                                    <label
+                                        class="flex items-start gap-3 rounded-xl border p-3.5 cursor-pointer transition-colors"
+                                        :class="fulfilment === 'pickup'
+                                            ? '{{ $isB2B ? 'border-corp-600 bg-corp-50/70' : 'border-terracotta-500 bg-terracotta-50/60' }}'
+                                            : '{{ $isB2B ? 'border-slate-200 bg-white' : 'border-amber-200 bg-white' }}'"
+                                    >
+                                        <input
+                                            type="radio"
+                                            name="fulfilment"
+                                            value="pickup"
+                                            x-model="fulfilment"
+                                            class="mt-0.5"
+                                        >
+                                        <span class="min-w-0">
+                                            <span class="block text-sm font-bold {{ $isB2B ? 'text-corp-950' : 'text-cocoa-900' }}">{{ $pickupLabel }}</span>
+                                            <span class="block text-xs mt-0.5 text-emerald-700 font-semibold">Sin gastos ni pedido mínimo</span>
+                                        </span>
+                                    </label>
+                                @endif
+                            </div>
+                        </div>
+
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label for="customer_name" class="block text-xs font-bold mb-1.5 {{ $isB2B ? 'text-slate-700' : 'text-cocoa-700' }}">
@@ -573,7 +676,7 @@
                                     type="text"
                                     required
                                     value="{{ old('customer_name') }}"
-                                    placeholder="{{ $isB2B ? 'Ej. Cafetería Es Born' : 'Ej. Camilo Rojas' }}"
+                                    placeholder="{{ $isB2B ? 'Nombre de tu empresa o local' : 'Tu nombre y apellidos' }}"
                                     class="w-full rounded-xl border px-3.5 py-2.5 text-sm focus:outline-none {{ $isB2B ? 'border-slate-300 bg-white focus:border-corp-600' : 'border-amber-200 bg-sun-50/30 focus:border-terracotta-500' }}"
                                 >
                             </div>
@@ -600,46 +703,60 @@
                                     class="w-full rounded-xl border px-3.5 py-2.5 text-sm focus:outline-none {{ $isB2B ? 'border-slate-300 bg-white focus:border-corp-600' : 'border-amber-200 bg-sun-50/30 focus:border-terracotta-500' }}"
                                 >
                             </div>
-                            <div>
+                            <div x-show="fulfilment === 'delivery'" x-cloak>
                                 <label for="delivery_zone" class="block text-xs font-bold mb-1.5 {{ $isB2B ? 'text-slate-700' : 'text-cocoa-700' }}">Dirección / Zona de entrega *</label>
                                 <input
                                     id="delivery_zone"
                                     name="delivery_zone"
                                     type="text"
-                                    required
+                                    :required="fulfilment === 'delivery'"
+                                    :disabled="fulfilment !== 'delivery'"
                                     value="{{ old('delivery_zone') }}"
-                                    placeholder="{{ $isB2B ? 'Ej. Palma · Casco Antiguo, C/ Olivar 12' : 'Ej. Palma · Pere Garau, C/ Aragón 42' }}"
+                                    placeholder="Calle, número, piso y localidad"
                                     class="w-full rounded-xl border px-3.5 py-2.5 text-sm focus:outline-none {{ $isB2B ? 'border-slate-300 bg-white focus:border-corp-600' : 'border-amber-200 bg-sun-50/30 focus:border-terracotta-500' }}"
                                 >
                             </div>
-                            <div>
-                                <label for="delivery_slot" class="block text-xs font-bold mb-1.5 {{ $isB2B ? 'text-slate-700' : 'text-cocoa-700' }}">Franja de entrega *</label>
+                            <div x-show="fulfilment === 'delivery'" x-cloak>
+                                <label for="delivery_slot" class="block text-xs font-bold mb-1.5 {{ $isB2B ? 'text-slate-700' : 'text-cocoa-700' }}">Franja de reparto *</label>
                                 <select
                                     id="delivery_slot"
                                     name="delivery_slot"
-                                    required
+                                    :required="fulfilment === 'delivery'"
+                                    :disabled="fulfilment !== 'delivery'"
                                     class="w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm focus:outline-none {{ $isB2B ? 'border-slate-300 focus:border-corp-600' : 'border-amber-200 focus:border-terracotta-500' }}"
                                 >
-                                    @foreach ($deliverySlots as $slot)
+                                    @foreach ($deliverySlotOptions as $slot)
                                         <option value="{{ $slot }}" {{ old('delivery_slot') === $slot ? 'selected' : '' }}>{{ $slot }}</option>
                                     @endforeach
                                 </select>
                             </div>
+                            @if ($pickupEnabled)
+                                <template x-if="fulfilment === 'pickup'">
+                                    <input type="hidden" name="delivery_slot" value="{{ $pickupLabel }}">
+                                </template>
+                                <div x-show="fulfilment === 'pickup'" x-cloak class="sm:col-span-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-900">
+                                    <strong>{{ $pickupLabel }}</strong> — No necesitas indicar dirección de envío. Recogerás tu pedido directamente en la tienda sin gastos adicionales.
+                                </div>
+                            @endif
                             <div class="sm:col-span-2">
                                 <label for="notes" class="block text-xs font-bold mb-1.5 {{ $isB2B ? 'text-slate-700' : 'text-cocoa-700' }}">Observaciones de entrega o albarán (opcional)</label>
                                 <textarea
                                     id="notes"
                                     name="notes"
                                     rows="2"
-                                    placeholder="Timbre, horario de recepción, factura con NIF o preferencia de pago en entrega"
+                                    placeholder="Timbre, horario de recepción o factura con NIF"
                                     class="w-full rounded-xl border px-3.5 py-2.5 text-sm focus:outline-none {{ $isB2B ? 'border-slate-300 bg-white focus:border-corp-600' : 'border-amber-200 bg-sun-50/30 focus:border-terracotta-500' }}"
                                 >{{ old('notes') }}</textarea>
                             </div>
                         </div>
 
+                        <div x-show="missingForMinimum > 0" x-cloak class="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-900">
+                            El pedido mínimo para reparto es de <span x-text="formatMoney(minOrderAmount)"></span> €. Te faltan <span x-text="formatMoney(missingForMinimum)"></span> € para poder enviarlo a domicilio.
+                        </div>
+
                         <button
                             type="submit"
-                            :disabled="cartItems.length === 0"
+                            :disabled="cartItems.length === 0 || missingForMinimum > 0"
                             class="catalog-btn-primary w-full py-3.5 rounded-xl text-sm sm:text-base font-bold shadow-sm disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                             Confirmar pedido (<span x-text="totalFormatted"></span> €)
@@ -681,7 +798,18 @@
                                 <span>Ahorro en ofertas</span>
                                 <span x-text="'−' + formatMoney(totalSavings) + ' €'"></span>
                             </div>
-                            <div class="flex items-baseline justify-between">
+                            <div class="flex justify-between text-xs {{ $isB2B ? 'text-slate-600' : 'text-cocoa-700' }}">
+                                <span>Subtotal productos</span>
+                                <span class="font-semibold" x-text="subtotalFormatted + ' €'"></span>
+                            </div>
+                            <div class="flex justify-between text-xs {{ $isB2B ? 'text-slate-600' : 'text-cocoa-700' }}">
+                                <span x-text="fulfilment === 'pickup' ? 'Recogida en tienda' : 'Gastos de envío'"></span>
+                                <span class="font-semibold" :class="computedDeliveryFee === 0 ? 'text-emerald-700' : ''" x-text="computedDeliveryFee > 0 ? (formatMoney(computedDeliveryFee) + ' €') : 'Gratis'"></span>
+                            </div>
+                            <p x-show="remainingForFreeDelivery > 0" x-cloak class="text-[11px] font-medium text-emerald-700">
+                                Añade <span x-text="formatMoney(remainingForFreeDelivery)"></span> € más para conseguir envío gratis.
+                            </p>
+                            <div class="flex items-baseline justify-between pt-1.5">
                                 <span class="text-xs uppercase tracking-wider font-bold {{ $isB2B ? 'text-corp-900' : 'text-cocoa-700' }}">Total estimado</span>
                                 <span class="font-display text-2xl font-bold {{ $isB2B ? 'text-corp-900' : 'text-terracotta-600' }}" x-text="totalFormatted + ' €'"></span>
                             </div>
@@ -797,6 +925,10 @@
 function catalogStorefront(config) {
     return {
         products: config.products,
+        fulfilment: config.initialFulfilment || (config.deliveryEnabled ? 'delivery' : 'pickup'),
+        deliveryFee: Number(config.deliveryFee || 0),
+        freeDeliveryFrom: config.freeDeliveryFrom !== null && config.freeDeliveryFrom !== undefined ? Number(config.freeDeliveryFrom) : null,
+        minOrderAmount: config.minOrderAmount !== null && config.minOrderAmount !== undefined ? Number(config.minOrderAmount) : null,
         selectedCategory: 'all',
         searchQuery: '',
         onlyOffers: false,
@@ -888,9 +1020,42 @@ function catalogStorefront(config) {
             return Number(val || 0).toFixed(2).replace('.', ',');
         },
 
+        get subtotalAmount() {
+            return Math.round(
+                this.cartItems.reduce((sum, i) => sum + (i.effective_price * i.quantity), 0) * 100
+            ) / 100;
+        },
+
+        get subtotalFormatted() {
+            return this.formatMoney(this.subtotalAmount);
+        },
+
+        get computedDeliveryFee() {
+            if (this.fulfilment === 'pickup' || this.cartItems.length === 0) {
+                return 0;
+            }
+            if (this.freeDeliveryFrom !== null && this.subtotalAmount >= this.freeDeliveryFrom) {
+                return 0;
+            }
+            return Math.max(0, this.deliveryFee);
+        },
+
+        get remainingForFreeDelivery() {
+            if (this.fulfilment !== 'delivery' || this.cartItems.length === 0 || this.deliveryFee <= 0 || this.freeDeliveryFrom === null) {
+                return 0;
+            }
+            return Math.max(0, Math.round((this.freeDeliveryFrom - this.subtotalAmount) * 100) / 100);
+        },
+
+        get missingForMinimum() {
+            if (this.fulfilment !== 'delivery' || this.cartItems.length === 0 || this.minOrderAmount === null || this.minOrderAmount <= 0) {
+                return 0;
+            }
+            return Math.max(0, Math.round((this.minOrderAmount - this.subtotalAmount) * 100) / 100);
+        },
+
         get totalFormatted() {
-            const total = this.cartItems.reduce((sum, i) => sum + (i.effective_price * i.quantity), 0);
-            return this.formatMoney(total);
+            return this.formatMoney(Math.round((this.subtotalAmount + this.computedDeliveryFee) * 100) / 100);
         },
     };
 }

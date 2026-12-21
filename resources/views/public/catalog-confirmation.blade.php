@@ -49,6 +49,16 @@
                     <span class="font-semibold shrink-0 {{ $b2b ? 'text-corp-950' : 'text-cocoa-900' }}">{{ number_format((float) $item->line_total, 2, ',', '.') }} €</span>
                 </li>
             @endforeach
+            <li class="py-3 flex justify-between gap-4 text-sm {{ $b2b ? 'text-slate-600' : 'text-cocoa-700' }}">
+                <span>Subtotal productos</span>
+                <span class="font-semibold">{{ number_format((float) $order->subtotal, 2, ',', '.') }} €</span>
+            </li>
+            <li class="py-3 flex justify-between gap-4 text-sm {{ $b2b ? 'text-slate-600' : 'text-cocoa-700' }}">
+                <span>Gastos de envío</span>
+                <span class="font-semibold {{ (float) $order->delivery_fee <= 0 ? 'text-emerald-700' : '' }}">
+                    {{ (float) $order->delivery_fee > 0 ? number_format((float) $order->delivery_fee, 2, ',', '.') . ' €' : 'Gratis' }}
+                </span>
+            </li>
             <li class="py-3.5 flex justify-between gap-4 font-display font-bold text-base {{ $b2b ? 'text-corp-950' : 'text-cocoa-900' }}">
                 <span>Total del pedido</span>
                 <span>{{ number_format((float) $order->total, 2, ',', '.') }} €</span>
@@ -57,9 +67,15 @@
 
         <dl class="mt-4 pt-4 border-t text-sm space-y-2 {{ $b2b ? 'border-slate-200' : 'border-amber-200/80' }}">
             <div class="flex justify-between gap-4">
-                <dt class="{{ $b2b ? 'text-slate-500' : 'text-cocoa-500' }}">Zona de reparto</dt>
-                <dd class="font-semibold text-right {{ $b2b ? 'text-slate-900' : 'text-cocoa-900' }}">{{ $order->delivery_zone }}</dd>
+                <dt class="{{ $b2b ? 'text-slate-500' : 'text-cocoa-500' }}">Forma de entrega</dt>
+                <dd class="font-semibold text-right {{ $b2b ? 'text-slate-900' : 'text-cocoa-900' }}">{{ $order->fulfilmentLabel() }}</dd>
             </div>
+            @if ($order->delivery_zone)
+                <div class="flex justify-between gap-4">
+                    <dt class="{{ $b2b ? 'text-slate-500' : 'text-cocoa-500' }}">Dirección / Zona</dt>
+                    <dd class="font-semibold text-right {{ $b2b ? 'text-slate-900' : 'text-cocoa-900' }}">{{ $order->delivery_zone }}</dd>
+                </div>
+            @endif
             <div class="flex justify-between gap-4">
                 <dt class="{{ $b2b ? 'text-slate-500' : 'text-cocoa-500' }}">Franja</dt>
                 <dd class="font-semibold text-right {{ $b2b ? 'text-slate-900' : 'text-cocoa-900' }}">{{ $order->delivery_slot }}</dd>

@@ -78,24 +78,52 @@ class PublicCatalogController extends Controller
         }
 
         $settings = CatalogSetting::forModule($moduleKey);
-        $allowedSlots = $settings->allowedSlots();
+        $allowedFulfilments = [];
+        if ($settings->delivery_enabled) {
+            $allowedFulfilments[] = CatalogOrder::FULFILMENT_DELIVERY;
+        }
+        if ($settings->pickup_enabled) {
+            $allowedFulfilments[] = CatalogOrder::FULFILMENT_PICKUP;
+        }
+
+        $pickupLabel = $settings->effectivePickupLabel();
+        $deliverySlots = $settings->effectiveDeliverySlots();
+
+        $rawFulfilment = $request->input('fulfilment');
+        if ($rawFulfilment === null || $rawFulfilment === '') {
+            $submittedSlot = trim((string) $request->input('delivery_slot', ''));
+            $rawFulfilment = ($settings->pickup_enabled && $submittedSlot === $pickupLabel)
+                ? CatalogOrder::FULFILMENT_PICKUP
+                : ($settings->delivery_enabled ? CatalogOrder::FULFILMENT_DELIVERY : CatalogOrder::FULFILMENT_PICKUP);
+            $request->merge(['fulfilment' => $rawFulfilment]);
+        }
+
+        $isPickup = $rawFulfilment === CatalogOrder::FULFILMENT_PICKUP;
+        $slotRules = $isPickup
+            ? ['nullable', 'string', 'max:80', Rule::in([$pickupLabel])]
+            : ['required', 'string', 'max:80', Rule::in($deliverySlots)];
 
         $validated = $request->validate([
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'integer'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:999'],
+            'fulfilment' => ['required', 'string', Rule::in($allowedFulfilments)],
             'customer_name' => ['required', 'string', 'min:2', 'max:120'],
             'customer_phone' => ['required', 'string', 'min:7', 'max:32'],
             'customer_email' => ['nullable', 'email', 'max:255'],
-            'delivery_zone' => ['required', 'string', 'min:2', 'max:120'],
-            'delivery_slot' => ['required', 'string', 'max:80', Rule::in($allowedSlots)],
+            'delivery_zone' => $isPickup
+                ? ['nullable', 'string', 'max:120']
+                : ['required', 'string', 'min:2', 'max:120'],
+            'delivery_slot' => $slotRules,
             'notes' => ['nullable', 'string', 'max:500'],
         ], [
             'items.required' => 'Añade al menos un producto al pedido.',
             'items.*.quantity.min' => 'La cantidad de cada producto debe ser al menos 1.',
+            'fulfilment.in' => 'La forma de entrega seleccionada no está disponible en esta tienda.',
             'customer_name.required' => 'Indica tu nombre o razón social.',
             'customer_phone.required' => 'Indica un teléfono de contacto.',
             'delivery_zone.required' => 'Indica la dirección o zona de entrega.',
+            'delivery_slot.required' => 'Selecciona una franja horaria de reparto.',
             'delivery_slot.in' => 'La franja seleccionada no está disponible en esta tienda.',
         ]);
 
@@ -113,6 +141,9 @@ class PublicCatalogController extends Controller
                 ->withErrors(['items' => 'Alguno de los productos seleccionados no pertenece a este catálogo o no está disponible.']);
         }
 
+        $lines = [];
+        $subtotal = 0.0;
+
         foreach ($validated['items'] as $row) {
             /** @var CatalogProduct $product */
             $product = $products->get((int) $row['product_id']);
@@ -121,9 +152,53 @@ class PublicCatalogController extends Controller
                     ->withInput()
                     ->withErrors(['items' => sprintf('El producto "%s" no tiene stock disponible en este momento.', $product->name)]);
             }
+
+            $qty = (int) $row['quantity'];
+            $unitPrice = $product->effectivePrice();
+            $lineTotal = round($unitPrice * $qty, 2);
+            $subtotal += $lineTotal;
+
+            $lines[] = [
+                'product' => $product,
+                'quantity' => $qty,
+                'unit_price' => $unitPrice,
+                'line_total' => $lineTotal,
+            ];
         }
 
-        $order = DB::transaction(function () use ($validated, $products, $moduleKey): CatalogOrder {
+        $subtotal = round($subtotal, 2);
+        $fulfilment = (string) $validated['fulfilment'];
+
+        if ($fulfilment === CatalogOrder::FULFILMENT_PICKUP) {
+            $deliveryFee = 0.00;
+            $deliveryZone = null;
+            $deliverySlot = $pickupLabel;
+        } else {
+            $minOrder = $settings->min_order_amount !== null ? round((float) $settings->min_order_amount, 2) : null;
+            if ($minOrder !== null && $minOrder > 0 && $subtotal < $minOrder) {
+                $missing = round($minOrder - $subtotal, 2);
+
+                return back()
+                    ->withInput()
+                    ->withErrors([
+                        'items' => sprintf(
+                            'El pedido mínimo para reparto es de %s €. Te faltan %s € para completarlo.',
+                            number_format($minOrder, 2, ',', '.'),
+                            number_format($missing, 2, ',', '.')
+                        ),
+                    ]);
+            }
+
+            $baseFee = $settings->delivery_fee !== null ? round((float) $settings->delivery_fee, 2) : 0.00;
+            $freeFrom = $settings->free_delivery_from !== null ? round((float) $settings->free_delivery_from, 2) : null;
+            $deliveryFee = ($freeFrom !== null && $subtotal >= $freeFrom) ? 0.00 : $baseFee;
+            $deliveryZone = trim((string) $validated['delivery_zone']);
+            $deliverySlot = trim((string) $validated['delivery_slot']);
+        }
+
+        $total = round($subtotal + $deliveryFee, 2);
+
+        $order = DB::transaction(function () use ($validated, $lines, $moduleKey, $fulfilment, $deliveryZone, $deliverySlot, $subtotal, $deliveryFee, $total): CatalogOrder {
             $email = ! empty($validated['customer_email']) ? trim((string) $validated['customer_email']) : null;
             $notes = ! empty($validated['notes']) ? trim((string) $validated['notes']) : null;
 
@@ -142,34 +217,15 @@ class PublicCatalogController extends Controller
                 ]);
             }
 
-            $lines = [];
-            $subtotal = 0.0;
-
-            foreach ($validated['items'] as $row) {
-                /** @var CatalogProduct $product */
-                $product = $products->get((int) $row['product_id']);
-                $qty = (int) $row['quantity'];
-                $unitPrice = $product->effectivePrice();
-                $lineTotal = round($unitPrice * $qty, 2);
-                $subtotal += $lineTotal;
-
-                $lines[] = [
-                    'product' => $product,
-                    'quantity' => $qty,
-                    'unit_price' => $unitPrice,
-                    'line_total' => $lineTotal,
-                ];
-            }
-
-            $subtotal = round($subtotal, 2);
-
             $order = CatalogOrder::create([
                 'module_key' => $moduleKey,
                 'customer_id' => $customer->getKey(),
-                'delivery_zone' => trim($validated['delivery_zone']),
-                'delivery_slot' => trim($validated['delivery_slot']),
+                'fulfilment' => $fulfilment,
+                'delivery_zone' => $deliveryZone,
+                'delivery_slot' => $deliverySlot,
                 'subtotal' => $subtotal,
-                'total' => $subtotal,
+                'delivery_fee' => $deliveryFee,
+                'total' => $total,
                 'status' => CatalogOrder::STATUS_PENDING,
                 'notes' => $notes,
             ]);
@@ -242,16 +298,23 @@ class PublicCatalogController extends Controller
             ->map(fn (CatalogOrderItem $item): string => sprintf('- %dx %s (%s EUR)', $item->quantity, $item->product_name, number_format((float) $item->line_total, 2, ',', '.')))
             ->implode("\n");
 
-        $message = sprintf(
-            "Hola %s, confirmo mi pedido %s:\n%s\nTotal: %s EUR\nZona: %s (%s)\nCliente: %s",
-            $tenant->name,
-            $order->order_code,
+        $feeLine = (float) $order->delivery_fee > 0
+            ? sprintf('Gastos de envío: %s EUR', number_format((float) $order->delivery_fee, 2, ',', '.'))
+            : 'Gastos de envío: Gratis';
+
+        $deliveryLine = $order->fulfilment === CatalogOrder::FULFILMENT_PICKUP
+            ? sprintf('Entrega: %s (%s)', $order->fulfilmentLabel(), $order->delivery_slot)
+            : sprintf('Entrega: %s · %s (%s)', $order->fulfilmentLabel(), $order->delivery_zone, $order->delivery_slot);
+
+        $message = implode("\n", [
+            sprintf('Hola %s, confirmo mi pedido %s:', $tenant->name, $order->order_code),
             $itemsList,
-            number_format((float) $order->total, 2, ',', '.'),
-            $order->delivery_zone,
-            $order->delivery_slot,
-            $order->customer->name
-        );
+            sprintf('Subtotal: %s EUR', number_format((float) $order->subtotal, 2, ',', '.')),
+            $feeLine,
+            sprintf('Total: %s EUR', number_format((float) $order->total, 2, ',', '.')),
+            $deliveryLine,
+            sprintf('Cliente: %s', $order->customer->name),
+        ]);
 
         $base = $digits !== '' ? "https://wa.me/{$digits}" : 'https://wa.me/';
 
