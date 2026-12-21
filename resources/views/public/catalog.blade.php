@@ -78,8 +78,8 @@
     $featuredProduct = $weeklyOffers->first() ?: $products->first();
 
     $heroTitle = $tenant->hero_title ?: ($isB2B
-        ? 'Suministros para tu negocio con reparto 24h en Mallorca'
-        : 'Productos latinos seleccionados con pedido directo por WhatsApp');
+        ? 'Suministros para tu negocio con reparto 24h'
+        : 'Productos seleccionados con pedido directo por WhatsApp');
     $heroSubtitle = $tenant->hero_subtitle ?: ($isB2B
         ? 'Consulta stock real, aprovecha las ofertas de la semana y tramita tu pedido sin registro en menos de un minuto.'
         : 'Explora nuestro catálogo por categorías, añade al carrito sin crear cuenta y confirma la entrega por WhatsApp.');
@@ -205,7 +205,7 @@
                                 <div>
                                     <p class="font-display text-2xl font-bold">{{ $tenant->name }}</p>
                                     <p class="mt-1 text-xs {{ $isB2B ? 'text-blue-100/80' : 'text-cocoa-500' }}">
-                                        {{ $tenant->address ?: 'Reparto en Mallorca · Confirmación inmediata sin cobro online' }}
+                                        {{ $tenant->address ?: 'Reparto y recogida · Confirmación inmediata sin cobro online' }}
                                     </p>
                                 </div>
 
@@ -856,7 +856,7 @@
                         {{ $isB2B ? '¿Necesitas un pedido urgente o tarifa por volumen?' : '¿Buscas un producto concreto o entrega hoy?' }}
                     </h2>
                     <p class="mt-3 text-sm leading-relaxed max-w-xl {{ $isB2B ? 'text-blue-100/85' : 'text-terracotta-100' }}">
-                        Escríbenos directamente por WhatsApp o llámanos en horario de almacén para consultar stock, albaranes o rutas de entrega en Mallorca.
+                        Escríbenos directamente por WhatsApp o llámanos en horario de atención para consultar stock, albaranes o rutas de entrega.
                     </p>
 
                     <div class="mt-6 flex flex-wrap gap-3">
