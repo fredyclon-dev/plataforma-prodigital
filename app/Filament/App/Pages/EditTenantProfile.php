@@ -73,6 +73,8 @@ class EditTenantProfile extends BaseEditTenantProfile
                             ->multiple()
                             ->reorderable()
                             ->maxFiles(6)
+                            ->panelLayout('grid')
+                            ->imagePreviewHeight('120')
                             ->directory('tenant-galleries')
                             ->disk('public')
                             ->helperText('Opcional (máx. 6 fotos). Si no hay imágenes, el bloque de galería permanece oculto.')
