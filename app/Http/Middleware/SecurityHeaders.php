@@ -27,7 +27,7 @@ class SecurityHeaders
         );
         $response->headers->set(
             'Content-Security-Policy',
-            "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
+            "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self' https://checkout.stripe.com"
         );
 
         if ($request->isSecure()) {
