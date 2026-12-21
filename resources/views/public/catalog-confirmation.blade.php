@@ -31,7 +31,7 @@
             Hemos recibido tu pedido en {{ $tenant->name }}
         </h1>
         <p class="mt-2 text-sm {{ $b2b ? 'text-slate-600' : 'text-cocoa-500' }}">
-            Envíalo ahora por WhatsApp para confirmar la preparación y la entrega. No se realiza ningún cobro online.
+            Pagas al recibir el pedido o al recogerlo. No se cobra nada online. Envía tu confirmación por WhatsApp para agilizar la preparación.
         </p>
 
         <div class="mt-6 rounded-2xl border p-4 flex items-center justify-between gap-4 {{ $b2b ? 'border-blue-200 bg-corp-50/70' : 'border-amber-200 bg-sun-50/70' }}">
@@ -79,6 +79,10 @@
             <div class="flex justify-between gap-4">
                 <dt class="{{ $b2b ? 'text-slate-500' : 'text-cocoa-500' }}">Franja</dt>
                 <dd class="font-semibold text-right {{ $b2b ? 'text-slate-900' : 'text-cocoa-900' }}">{{ $order->delivery_slot }}</dd>
+            </div>
+            <div class="flex justify-between gap-4">
+                <dt class="{{ $b2b ? 'text-slate-500' : 'text-cocoa-500' }}">Forma de pago</dt>
+                <dd class="font-semibold text-right {{ $b2b ? 'text-slate-900' : 'text-cocoa-900' }}">{{ $order->paymentMethodLabel() }}</dd>
             </div>
             <div class="flex justify-between gap-4">
                 <dt class="{{ $b2b ? 'text-slate-500' : 'text-cocoa-500' }}">Cliente</dt>

@@ -5,6 +5,7 @@ namespace App\Filament\App\Resources;
 use App\Filament\App\Resources\CatalogOrderResource\Pages;
 use App\Filament\App\Resources\Concerns\RequiresModule;
 use App\Models\CatalogOrder;
+use App\Models\CatalogSetting;
 use App\Models\Module;
 use App\Models\Tenant;
 use App\Services\Cashflow\CashflowService;
@@ -116,6 +117,10 @@ class CatalogOrderResource extends Resource
                             ->numeric()
                             ->prefix('EUR')
                             ->required(),
+                        Forms\Components\Select::make('payment_method')
+                            ->label('Forma de pago al entregar')
+                            ->options(CatalogSetting::PAYMENT_METHODS)
+                            ->default(CatalogSetting::PAYMENT_EFECTIVO),
                         Forms\Components\Textarea::make('notes')
                             ->label('Observaciones')
                             ->rows(2)
@@ -149,6 +154,10 @@ class CatalogOrderResource extends Resource
                         ? 'Subtotal '.number_format((float) $record->subtotal, 2, ',', '.').' € + '.number_format((float) $record->delivery_fee, 2, ',', '.').' € envío'
                         : 'Envío gratis')
                     ->sortable(),
+                Tables\Columns\TextColumn::make('payment_method')
+                    ->label('Pago')
+                    ->formatStateUsing(fn (?string $state, CatalogOrder $record): string => $record->paymentMethodLabel())
+                    ->toggleable(),
                 Tables\Columns\TextColumn::make('status')
                     ->label('Estado')
                     ->badge()

@@ -89,6 +89,7 @@ class PublicCatalogController extends Controller
 
         $pickupLabel = $settings->effectivePickupLabel();
         $deliverySlots = $settings->effectiveDeliverySlots();
+        $allowedPaymentMethods = $settings->effectivePaymentMethods();
 
         $rawFulfilment = $request->input('fulfilment');
         if ($rawFulfilment === null || $rawFulfilment === '') {
@@ -97,6 +98,11 @@ class PublicCatalogController extends Controller
                 ? CatalogOrder::FULFILMENT_PICKUP
                 : ($settings->delivery_enabled ? CatalogOrder::FULFILMENT_DELIVERY : CatalogOrder::FULFILMENT_PICKUP);
             $request->merge(['fulfilment' => $rawFulfilment]);
+        }
+
+        $rawPaymentMethod = $request->input('payment_method');
+        if (($rawPaymentMethod === null || $rawPaymentMethod === '') && count($allowedPaymentMethods) === 1) {
+            $request->merge(['payment_method' => $allowedPaymentMethods[0]]);
         }
 
         $isPickup = $rawFulfilment === CatalogOrder::FULFILMENT_PICKUP;
@@ -109,6 +115,7 @@ class PublicCatalogController extends Controller
             'items.*.product_id' => ['required', 'integer'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:999'],
             'fulfilment' => ['required', 'string', Rule::in($allowedFulfilments)],
+            'payment_method' => ['required', 'string', Rule::in($allowedPaymentMethods)],
             'customer_name' => ['required', 'string', 'min:2', 'max:120'],
             'customer_phone' => ['required', 'string', 'min:7', 'max:32'],
             'customer_email' => ['nullable', 'email', 'max:255'],
@@ -121,6 +128,8 @@ class PublicCatalogController extends Controller
             'items.required' => 'Añade al menos un producto al pedido.',
             'items.*.quantity.min' => 'La cantidad de cada producto debe ser al menos 1.',
             'fulfilment.in' => 'La forma de entrega seleccionada no está disponible en esta tienda.',
+            'payment_method.required' => 'Selecciona una forma de pago al entregar o recoger.',
+            'payment_method.in' => 'La forma de pago seleccionada no está disponible en esta tienda.',
             'customer_name.required' => 'Indica tu nombre o razón social.',
             'customer_phone.required' => 'Indica un teléfono de contacto.',
             'delivery_zone.required' => 'Indica la dirección o zona de entrega.',
@@ -227,6 +236,7 @@ class PublicCatalogController extends Controller
                 'subtotal' => $subtotal,
                 'delivery_fee' => $deliveryFee,
                 'total' => $total,
+                'payment_method' => (string) $validated['payment_method'],
                 'status' => CatalogOrder::STATUS_PENDING,
                 'notes' => $notes,
             ]);
@@ -316,6 +326,7 @@ class PublicCatalogController extends Controller
             $feeLine,
             sprintf('Total: %s EUR', number_format((float) $order->total, 2, ',', '.')),
             $deliveryLine,
+            sprintf('Forma de pago: %s', $order->paymentMethodLabel()),
             sprintf('Cliente: %s', $order->customer->name),
         ]);
 

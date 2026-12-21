@@ -94,6 +94,11 @@
     $deliveryFeeValue = $catalogSettings->delivery_fee !== null ? (float) $catalogSettings->delivery_fee : 0.0;
     $freeDeliveryFromValue = $catalogSettings->free_delivery_from !== null ? (float) $catalogSettings->free_delivery_from : null;
     $minOrderAmountValue = $catalogSettings->min_order_amount !== null ? (float) $catalogSettings->min_order_amount : null;
+    $allowedPaymentMethods = $catalogSettings->effectivePaymentMethods();
+    $selectedPaymentMethod = old('payment_method');
+    if (! in_array($selectedPaymentMethod, $allowedPaymentMethods, true)) {
+        $selectedPaymentMethod = $allowedPaymentMethods[0];
+    }
 
     $defaultFulfilment = old('fulfilment');
     if (! in_array($defaultFulfilment, [\App\Models\CatalogOrder::FULFILMENT_DELIVERY, \App\Models\CatalogOrder::FULFILMENT_PICKUP], true)) {
@@ -566,7 +571,7 @@
                     Resumen de tu pedido y datos de entrega
                 </h2>
                 <p class="text-xs sm:text-sm mt-1 {{ $isB2B ? 'text-slate-600' : 'text-cocoa-500' }}">
-                    Sin cobro online: registramos tu pedido y te damos el enlace directo para confirmarlo por WhatsApp.
+                    Pagas al recibir el pedido o al recogerlo. No se cobra nada online.
                 </p>
 
                 @if ($deliveryEnabled && ($deliveryFeeValue > 0 || $freeDeliveryFromValue !== null || ($minOrderAmountValue !== null && $minOrderAmountValue > 0)))
@@ -738,6 +743,26 @@
                                     <strong>{{ $pickupLabel }}</strong> — No necesitas indicar dirección de envío. Recogerás tu pedido directamente en la tienda sin gastos adicionales.
                                 </div>
                             @endif
+                            <div class="sm:col-span-2">
+                                <p class="block text-xs font-bold mb-2 {{ $isB2B ? 'text-slate-700' : 'text-cocoa-700' }}">Forma de pago al entregar o recoger *</p>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                    @foreach ($allowedPaymentMethods as $methodKey)
+                                        <label class="flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold cursor-pointer bg-white {{ $isB2B ? 'border-slate-300 text-slate-800' : 'border-amber-200 text-cocoa-900' }}">
+                                            <input
+                                                type="radio"
+                                                name="payment_method"
+                                                value="{{ $methodKey }}"
+                                                {{ $selectedPaymentMethod === $methodKey ? 'checked' : '' }}
+                                                required
+                                            >
+                                            <span>{{ \App\Models\CatalogSetting::PAYMENT_METHODS[$methodKey] ?? $methodKey }}</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                                <p class="mt-2 text-[11px] {{ $isB2B ? 'text-slate-500' : 'text-cocoa-500' }}">
+                                    Pagas al recibir el pedido o al recogerlo. No se cobra nada online.
+                                </p>
+                            </div>
                             <div class="sm:col-span-2">
                                 <label for="notes" class="block text-xs font-bold mb-1.5 {{ $isB2B ? 'text-slate-700' : 'text-cocoa-700' }}">Observaciones de entrega o albarán (opcional)</label>
                                 <textarea
