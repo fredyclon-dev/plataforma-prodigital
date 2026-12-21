@@ -6,12 +6,14 @@ use App\Models\CatalogCategory;
 use App\Models\CatalogOrder;
 use App\Models\CatalogOrderItem;
 use App\Models\CatalogProduct;
+use App\Models\CatalogSetting;
 use App\Models\Customer;
 use App\Models\Module;
 use App\Models\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class PublicCatalogController extends Controller
@@ -36,17 +38,8 @@ class PublicCatalogController extends Controller
 
         $weeklyOffers = $products->where('is_weekly_offer', true)->values();
 
-        $deliverySlots = $moduleKey === Module::KEY_DISTRIBUIDORA
-            ? [
-                'Reparto 24h · Mañana (08:30 - 13:30)',
-                'Reparto 24h · Tarde (15:00 - 19:00)',
-                'Recogida en almacén Son Castelló',
-            ]
-            : [
-                'Mañana (09:30 - 13:30)',
-                'Tarde (16:30 - 20:30)',
-                'Recogida en tienda',
-            ];
+        $settings = CatalogSetting::forModule($moduleKey);
+        $deliverySlots = $settings->allowedSlots();
 
         $isB2B = $moduleKey === Module::KEY_DISTRIBUIDORA;
 
@@ -68,6 +61,7 @@ class PublicCatalogController extends Controller
             'categories' => $categories,
             'products' => $products,
             'weeklyOffers' => $weeklyOffers,
+            'catalogSettings' => $settings,
             'deliverySlots' => $deliverySlots,
             'galleryImages' => $galleryImages,
             'whatsappUrl' => $whatsappUrl,
@@ -83,6 +77,9 @@ class PublicCatalogController extends Controller
             abort(403, 'El catálogo no está disponible actualmente para este negocio.');
         }
 
+        $settings = CatalogSetting::forModule($moduleKey);
+        $allowedSlots = $settings->allowedSlots();
+
         $validated = $request->validate([
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'integer'],
@@ -91,14 +88,15 @@ class PublicCatalogController extends Controller
             'customer_phone' => ['required', 'string', 'min:7', 'max:32'],
             'customer_email' => ['nullable', 'email', 'max:255'],
             'delivery_zone' => ['required', 'string', 'min:2', 'max:120'],
-            'delivery_slot' => ['required', 'string', 'max:80'],
+            'delivery_slot' => ['required', 'string', 'max:80', Rule::in($allowedSlots)],
             'notes' => ['nullable', 'string', 'max:500'],
         ], [
             'items.required' => 'Añade al menos un producto al pedido.',
             'items.*.quantity.min' => 'La cantidad de cada producto debe ser al menos 1.',
             'customer_name.required' => 'Indica tu nombre o razón social.',
             'customer_phone.required' => 'Indica un teléfono de contacto.',
-            'delivery_zone.required' => 'Indica la dirección o zona de reparto en Mallorca.',
+            'delivery_zone.required' => 'Indica la dirección o zona de entrega.',
+            'delivery_slot.in' => 'La franja seleccionada no está disponible en esta tienda.',
         ]);
 
         // Strict tenant & module scoping: cross-tenant products cannot be resolved.

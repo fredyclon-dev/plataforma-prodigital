@@ -185,6 +185,11 @@ class Tenant extends Model implements HasName
         return $this->hasMany(CatalogOrder::class);
     }
 
+    public function catalogSettings(): HasMany
+    {
+        return $this->hasMany(CatalogSetting::class);
+    }
+
     public function servicePackages(): HasMany
     {
         return $this->hasMany(ServicePackage::class);
