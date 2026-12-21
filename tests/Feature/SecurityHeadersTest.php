@@ -17,6 +17,15 @@ class SecurityHeadersTest extends TestCase
         $this->assertStringContainsString("frame-ancestors 'none'", $response->headers->get('Content-Security-Policy'));
     }
 
+    public function test_csp_permite_redirigir_formularios_solo_a_stripe_checkout(): void
+    {
+        $csp = $this->get('/')->headers->get('Content-Security-Policy');
+
+        $this->assertStringContainsString("form-action 'self' https://checkout.stripe.com", $csp);
+        $this->assertStringNotContainsString('form-action *', $csp);
+        $this->assertStringNotContainsString('form-action https:', $csp);
+    }
+
     public function test_ventas_login_envia_cabeceras_de_seguridad(): void
     {
         $this->get('/ventas/login')->assertHeader('X-Frame-Options', 'DENY');
