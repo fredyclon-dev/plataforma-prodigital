@@ -10,6 +10,7 @@ use App\Models\CatalogSetting;
 use App\Models\Customer;
 use App\Models\Module;
 use App\Models\Tenant;
+use App\Services\Catalog\CatalogOrderNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -247,6 +248,8 @@ class PublicCatalogController extends Controller
 
             return $order;
         });
+
+        app(CatalogOrderNotificationService::class)->notifyNewOrder($tenant, $order);
 
         $confirmRoute = $moduleKey === Module::KEY_DISTRIBUIDORA
             ? 'public.distribuidora.confirmation'

@@ -6,7 +6,9 @@ use App\Filament\App\Resources\CatalogOrderResource\Pages;
 use App\Filament\App\Resources\Concerns\RequiresModule;
 use App\Models\CatalogOrder;
 use App\Models\Module;
+use App\Models\Tenant;
 use App\Services\Cashflow\CashflowService;
+use Filament\Facades\Filament;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
@@ -35,6 +37,26 @@ class CatalogOrderResource extends Resource
     protected static function requiredModuleKeys(): array
     {
         return Module::CATALOG_MODULE_KEYS;
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        $tenant = Filament::getTenant();
+
+        if (! $tenant instanceof Tenant) {
+            return null;
+        }
+
+        $pendingCount = CatalogOrder::where('tenant_id', $tenant->getKey())
+            ->where('status', CatalogOrder::STATUS_PENDING)
+            ->count();
+
+        return $pendingCount > 0 ? (string) $pendingCount : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'warning';
     }
 
     public static function form(Form $form): Form
