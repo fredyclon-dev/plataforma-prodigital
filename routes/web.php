@@ -29,7 +29,9 @@ Route::get('/', function () {
 // Onboarding autoservicio (/registro)
 Route::prefix('registro')->group(function () {
     Route::get('/', [OnboardingController::class, 'create'])->name('onboarding.create');
-    Route::post('/', [OnboardingController::class, 'store'])->name('onboarding.store');
+    Route::post('/', [OnboardingController::class, 'store'])
+        ->middleware('throttle:onboarding-register')
+        ->name('onboarding.store');
 
     Route::middleware('auth')->group(function () {
         Route::get('/{tenant:slug}/contrato', [OnboardingController::class, 'showContract'])
@@ -190,7 +192,9 @@ Route::get('/app/{tenant:slug}/tesoreria/exportar-csv', CashflowExportController
 // Módulo Comercial (/ventas) protegido por RBAC (is_sales o is_superadmin)
 Route::prefix('ventas')->group(function () {
     Route::get('/login', [SalesAuthController::class, 'showLogin'])->name('sales.login');
-    Route::post('/login', [SalesAuthController::class, 'login'])->name('sales.login.submit');
+    Route::post('/login', [SalesAuthController::class, 'login'])
+        ->middleware('throttle:sales-login')
+        ->name('sales.login.submit');
     Route::post('/logout', [SalesAuthController::class, 'logout'])->middleware('auth')->name('sales.logout');
 
     Route::get('/', [SalesCatalogController::class, 'index'])

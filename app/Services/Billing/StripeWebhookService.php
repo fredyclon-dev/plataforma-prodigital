@@ -3,9 +3,12 @@
 namespace App\Services\Billing;
 
 use App\Models\Module;
+use App\Models\StripeEvent;
 use App\Models\Tenant;
 use App\Models\TenantModule;
 use App\Support\TenantContext;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Stripe\Event;
 use Stripe\Exception\SignatureVerificationException;
@@ -45,28 +48,63 @@ class StripeWebhookService
     }
 
     /**
-     * Process a verified Stripe event and synchronize tenant & tenant_module state.
+     * Process a verified Stripe event idempotently and synchronize tenant & tenant_module state.
      *
-     * @return array{handled: bool, event: string, tenant_id: ?int, action: string}
+     * @return array{handled: bool, duplicate?: bool, event: string, tenant_id: ?int, action: string}
      */
     public function handleEvent(Event $event): array
     {
         return TenantContext::withoutTenant(function () use ($event): array {
-            $type = $event->type;
+            $type = (string) $event->type;
+            $eventId = is_string($event->id ?? null) ? trim($event->id) : '';
             $object = $event->data->object;
 
-            return match ($type) {
-                'checkout.session.completed' => $this->activateFromObject($type, $object),
-                'invoice.paid' => $this->activateFromObject($type, $object),
-                'invoice.payment_failed' => $this->suspendFromObject($type, $object, 'past_due'),
-                'customer.subscription.deleted' => $this->suspendFromObject($type, $object, 'canceled'),
-                default => [
-                    'handled' => false,
-                    'event' => $type,
-                    'tenant_id' => null,
-                    'action' => 'ignored',
-                ],
-            };
+            return DB::transaction(function () use ($eventId, $type, $object): array {
+                if ($eventId !== '') {
+                    if (StripeEvent::where('event_id', $eventId)->exists()) {
+                        return [
+                            'handled' => true,
+                            'duplicate' => true,
+                            'event' => $type,
+                            'tenant_id' => null,
+                            'action' => 'already_processed',
+                        ];
+                    }
+
+                    try {
+                        StripeEvent::create([
+                            'event_id' => $eventId,
+                            'type' => $type,
+                            'processed_at' => now(),
+                        ]);
+                    } catch (QueryException $e) {
+                        if ((string) $e->getCode() === '23000') {
+                            return [
+                                'handled' => true,
+                                'duplicate' => true,
+                                'event' => $type,
+                                'tenant_id' => null,
+                                'action' => 'already_processed',
+                            ];
+                        }
+
+                        throw $e;
+                    }
+                }
+
+                return match ($type) {
+                    'checkout.session.completed' => $this->activateFromObject($type, $object),
+                    'invoice.paid' => $this->activateFromObject($type, $object),
+                    'invoice.payment_failed' => $this->suspendFromObject($type, $object, 'past_due'),
+                    'customer.subscription.deleted' => $this->suspendFromObject($type, $object, 'canceled'),
+                    default => [
+                        'handled' => false,
+                        'event' => $type,
+                        'tenant_id' => null,
+                        'action' => 'ignored',
+                    ],
+                };
+            });
         });
     }
 
