@@ -527,18 +527,11 @@
                     <p class="text-xs font-bold uppercase tracking-[0.16em] {{ $isB2B ? 'text-corp-700' : 'text-terracotta-600' }}">Instalaciones y producto</p>
                     <h2 class="font-display text-2xl sm:text-3xl font-bold mt-1 {{ $isB2B ? 'text-corp-950' : 'text-cocoa-900' }}">Galería</h2>
                 </div>
-                <div class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
-                    @foreach ($galleryImages as $idx => $imagePath)
-                        <figure class="rounded-2xl overflow-hidden border aspect-square {{ $isB2B ? 'border-slate-200 bg-slate-100' : 'border-amber-200 bg-sun-50' }}">
-                            <img
-                                src="{{ asset('storage/' . $imagePath) }}"
-                                alt="Imagen de {{ $tenant->name }} ({{ $idx + 1 }})"
-                                loading="lazy"
-                                class="w-full h-full object-cover"
-                            >
-                        </figure>
-                    @endforeach
-                </div>
+                <x-public-gallery-lightbox
+                    :images="$galleryImages"
+                    :alt-prefix="'Imagen de ' . $tenant->name"
+                    :figure-class="'rounded-2xl overflow-hidden border aspect-square ' . ($isB2B ? 'border-slate-200 bg-slate-100' : 'border-amber-200 bg-sun-50')"
+                />
             </section>
         @endif
 

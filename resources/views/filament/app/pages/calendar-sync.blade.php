@@ -45,7 +45,7 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 text-sm text-gray-600 dark:text-gray-300">
                 <div class="rounded-lg border border-gray-200 dark:border-gray-800 p-4">
                     <p class="font-semibold text-gray-900 dark:text-white mb-1">Google Calendar</p>
-                    <p class="text-xs">Otros calendarios &gt; Añadir &gt; Desde URL &gt; Pega tu enlace .ics y pulsa Añadir calendario.</p>
+                    <p class="text-xs">Otros calendarios &gt; Añadir &gt; Desde URL &gt; Pega tu enlace .ics y pulsa Añadir calendario. Google actualiza las suscripciones por URL cada varias horas (no en tiempo real); si necesitas ver una cita al instante, importa su archivo .ics.</p>
                 </div>
                 <div class="rounded-lg border border-gray-200 dark:border-gray-800 p-4">
                     <p class="font-semibold text-gray-900 dark:text-white mb-1">Apple Calendar (iOS / macOS)</p>

@@ -380,18 +380,11 @@
                 <h2 class="font-display text-2xl sm:text-4xl font-bold mt-1 {{ $isLimpieza ? 'text-petrol-900' : 'text-graphite-900' }}">Galería de trabajos</h2>
             </div>
 
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
-                @foreach ($galleryImages as $idx => $imagePath)
-                    <figure class="rounded-2xl overflow-hidden border aspect-square {{ $isLimpieza ? 'border-aqua-200/80 bg-aqua-50' : 'border-sand-200 bg-sand-50' }}">
-                        <img
-                            src="{{ asset('storage/' . $imagePath) }}"
-                            alt="Trabajo realizado por {{ $tenant->name }} ({{ $idx + 1 }})"
-                            loading="lazy"
-                            class="w-full h-full object-cover"
-                        >
-                    </figure>
-                @endforeach
-            </div>
+            <x-public-gallery-lightbox
+                :images="$galleryImages"
+                :alt-prefix="'Trabajo realizado por ' . $tenant->name"
+                :figure-class="'rounded-2xl overflow-hidden border aspect-square ' . ($isLimpieza ? 'border-aqua-200/80 bg-aqua-50' : 'border-sand-200 bg-sand-50')"
+            />
         </section>
     @endif
 
