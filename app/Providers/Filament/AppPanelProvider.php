@@ -32,6 +32,8 @@ class AppPanelProvider extends PanelProvider
             ->login()
             ->passwordReset()
             ->brandName('ProDigital')
+            ->databaseNotifications()
+            ->databaseNotificationsPolling('30s')
             ->tenant(Tenant::class, slugAttribute: 'slug')
             ->tenantProfile(EditTenantProfile::class)
             ->tenantMenuItems([

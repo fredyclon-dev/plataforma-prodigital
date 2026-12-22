@@ -5,8 +5,11 @@ namespace App\Filament\App\Resources;
 use App\Filament\App\Resources\CatalogOrderResource\Pages;
 use App\Filament\App\Resources\Concerns\RequiresModule;
 use App\Models\CatalogOrder;
+use App\Models\CatalogSetting;
 use App\Models\Module;
+use App\Models\Tenant;
 use App\Services\Cashflow\CashflowService;
+use Filament\Facades\Filament;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
@@ -37,6 +40,26 @@ class CatalogOrderResource extends Resource
         return Module::CATALOG_MODULE_KEYS;
     }
 
+    public static function getNavigationBadge(): ?string
+    {
+        $tenant = Filament::getTenant();
+
+        if (! $tenant instanceof Tenant) {
+            return null;
+        }
+
+        $pendingCount = CatalogOrder::where('tenant_id', $tenant->getKey())
+            ->where('status', CatalogOrder::STATUS_PENDING)
+            ->count();
+
+        return $pendingCount > 0 ? (string) $pendingCount : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'warning';
+    }
+
     public static function form(Form $form): Form
     {
         return $form
@@ -65,22 +88,39 @@ class CatalogOrderResource extends Resource
                                 Module::KEY_DISTRIBUIDORA => 'Distribuidora (/d)',
                             ])
                             ->required(),
-                        Forms\Components\TextInput::make('delivery_zone')
-                            ->label('Zona de reparto')
+                        Forms\Components\Select::make('fulfilment')
+                            ->label('Forma de entrega')
+                            ->options(CatalogOrder::FULFILMENTS)
+                            ->default(CatalogOrder::FULFILMENT_DELIVERY)
+                            ->live()
                             ->required(),
+                        Forms\Components\TextInput::make('delivery_zone')
+                            ->label('Dirección / Zona de reparto')
+                            ->required(fn (Forms\Get $get): bool => ($get('fulfilment') ?? CatalogOrder::FULFILMENT_DELIVERY) === CatalogOrder::FULFILMENT_DELIVERY)
+                            ->placeholder('Sin dirección (recogida en tienda)'),
                         Forms\Components\TextInput::make('delivery_slot')
-                            ->label('Franja de entrega')
+                            ->label('Franja / Recogida')
                             ->required(),
                         Forms\Components\TextInput::make('subtotal')
                             ->label('Subtotal (EUR)')
                             ->numeric()
                             ->prefix('EUR')
                             ->required(),
+                        Forms\Components\TextInput::make('delivery_fee')
+                            ->label('Gastos de envío (EUR)')
+                            ->numeric()
+                            ->prefix('EUR')
+                            ->default(0)
+                            ->required(),
                         Forms\Components\TextInput::make('total')
                             ->label('Total (EUR)')
                             ->numeric()
                             ->prefix('EUR')
                             ->required(),
+                        Forms\Components\Select::make('payment_method')
+                            ->label('Forma de pago al entregar')
+                            ->options(CatalogSetting::PAYMENT_METHODS)
+                            ->default(CatalogSetting::PAYMENT_EFECTIVO),
                         Forms\Components\Textarea::make('notes')
                             ->label('Observaciones')
                             ->rows(2)
@@ -103,13 +143,21 @@ class CatalogOrderResource extends Resource
                     ->label('Cliente')
                     ->description(fn (CatalogOrder $record): string => $record->customer?->phone ?? '')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('delivery_zone')
-                    ->label('Reparto')
-                    ->description(fn (CatalogOrder $record): string => $record->delivery_slot),
+                Tables\Columns\TextColumn::make('fulfilment')
+                    ->label('Entrega')
+                    ->formatStateUsing(fn (?string $state): string => CatalogOrder::FULFILMENTS[$state ?? CatalogOrder::FULFILMENT_DELIVERY] ?? 'Reparto a domicilio')
+                    ->description(fn (CatalogOrder $record): string => trim(implode(' · ', array_filter([$record->delivery_zone, $record->delivery_slot])))),
                 Tables\Columns\TextColumn::make('total')
                     ->label('Total')
                     ->money('EUR')
+                    ->description(fn (CatalogOrder $record): string => (float) $record->delivery_fee > 0
+                        ? 'Subtotal '.number_format((float) $record->subtotal, 2, ',', '.').' € + '.number_format((float) $record->delivery_fee, 2, ',', '.').' € envío'
+                        : 'Envío gratis')
                     ->sortable(),
+                Tables\Columns\TextColumn::make('payment_method')
+                    ->label('Pago')
+                    ->formatStateUsing(fn (?string $state, CatalogOrder $record): string => $record->paymentMethodLabel())
+                    ->toggleable(),
                 Tables\Columns\TextColumn::make('status')
                     ->label('Estado')
                     ->badge()

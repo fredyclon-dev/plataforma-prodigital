@@ -10,6 +10,7 @@ use App\Models\CatalogCategory;
 use App\Models\CatalogOrder;
 use App\Models\CatalogOrderItem;
 use App\Models\CatalogProduct;
+use App\Models\CatalogSetting;
 use App\Models\Contract;
 use App\Models\CourtBooking;
 use App\Models\Customer;
@@ -395,6 +396,22 @@ class DemoSeeder extends Seeder
         TenantModule::updateOrCreate(['tenant_id' => $dist->getKey(), 'module_id' => $tesoreriaModule->getKey()], ['status' => TenantModule::STATUS_ACTIVE, 'activated_at' => now()->subDays(5)]);
 
         TenantContext::runFor($dist, function () use ($dist): void {
+            CatalogSetting::updateOrCreate(
+                ['module_key' => Module::KEY_DISTRIBUIDORA],
+                [
+                    'delivery_enabled' => true,
+                    'delivery_slots' => [
+                        'Reparto 24h · Mañana (08:30 - 13:30)',
+                        'Reparto 24h · Tarde (15:00 - 19:00)',
+                    ],
+                    'pickup_enabled' => true,
+                    'pickup_label' => 'Recogida en almacén Son Castelló',
+                    'delivery_fee' => null,
+                    'free_delivery_from' => null,
+                    'min_order_amount' => null,
+                    'payment_methods' => [CatalogSetting::PAYMENT_EFECTIVO],
+                ]
+            );
             Contract::updateOrCreate(['external_id' => 'ys_demo_dist_001'], ['tenant_id' => $dist->getKey(), 'provider' => 'yousign', 'status' => Contract::STATUS_SIGNED, 'signed_at' => now()->subDays(5), 'pdf_url' => url('/storage/contracts/ys_demo_dist_001.pdf')]);
             $bebidasHost = CatalogCategory::firstOrCreate(['module_key' => Module::KEY_DISTRIBUIDORA, 'name' => 'Bebidas Hostelería'], ['sort_order' => 1, 'is_active' => true]);
             $aceites = CatalogCategory::firstOrCreate(['module_key' => Module::KEY_DISTRIBUIDORA, 'name' => 'Aceites y Conservas'], ['sort_order' => 2, 'is_active' => true]);
