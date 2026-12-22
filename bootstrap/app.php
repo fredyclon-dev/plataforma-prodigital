@@ -6,6 +6,7 @@ use App\Http\Middleware\ResolvePublicTenant;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -16,6 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->append(SecurityHeaders::class);
+        // No existe una ruta 'login' genérica: sin esto, un invitado en una ruta
+        // con middleware 'auth' provoca un 500 (Route [login] not defined).
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('ventas', 'ventas/*')
+            ? route('sales.login')
+            : route('filament.app.auth.login'));
         $middleware->alias([
             'tenant.public' => ResolvePublicTenant::class,
             'sales.access' => EnsureSalesAccess::class,
